@@ -54,7 +54,22 @@ python3 publish_event.py --server http://192.168.137.1:8000 --learn-baseline 20
 python3 publish_event.py --server http://192.168.137.1:8000
 ```
 
-## 6. WSL2 fallback (if an ARM64 wheel is missing on the Snapdragon PC)
+## 6. Offline wheels cache (works even if PyPI is unreachable at the venue)
+
+`wheels/win_arm64-cp313/` (keep a copy on two USB sticks) contains ARM64 Windows
+wheels for the entire pinned stack — verified July 6: every package, including numpy
+and pydantic_core, has a native win_arm64 wheel. **On the Snapdragon PC, install
+Python 3.13 ARM64** (the wheels are built for cp313), then:
+
+```
+python -m venv .venv
+.venv\Scripts\activate
+pip install --no-index --find-links wheels\win_arm64-cp313 -r pc_orchestrator\requirements.txt -r device_unoq\requirements.txt
+```
+
+No internet, no compilation, no surprises.
+
+## 7. WSL2 fallback (if an ARM64 wheel is missing on the Snapdragon PC)
 
 ```
 wsl --install -d Ubuntu

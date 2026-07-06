@@ -1,4 +1,7 @@
 # UNO Q Linux side (Debian, ARM). On the UNO Q you can also use:
 #   sudo apt install python3-numpy python3-smbus2
+# NOTE: smbus2 installs on Windows but only imports on Linux (needs fcntl).
+# That's fine — sensor_reader.py catches it and falls back to the simulator,
+# so `--simulate` mode works on any laptop.
 numpy==2.5.1
 smbus2==0.6.1
