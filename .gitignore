@@ -1,0 +1,8 @@
+.venv/
+.venv-test/
+wheels/
+__pycache__/
+*.pyc
+pc_orchestrator/events.jsonl
+key.pem
+cert.pem

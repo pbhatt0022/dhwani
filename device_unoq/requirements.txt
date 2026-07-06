@@ -1,0 +1,4 @@
+# UNO Q Linux side (Debian, ARM). On the UNO Q you can also use:
+#   sudo apt install python3-numpy python3-smbus2
+numpy==2.5.1
+smbus2==0.6.1
