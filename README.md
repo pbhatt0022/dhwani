@@ -37,22 +37,32 @@ fan → [UNO Q + MPU6050: vibration features + anomaly score]
 - `device_unoq/` — sensor sampling (MPU6050 or simulator), features, z-score anomaly detection, event publisher
 - `pc_orchestrator/` — FastAPI hub: events API, WebSockets, fusion engine, placement policy, tickets, PC vision fallback
 - `phone_web/` — the phone web app (getUserMedia + ROI frame-difference + Battery Status API)
-- `dashboard/` — live dashboard (device fabric, signal cards, event timeline, tickets, QR codes)
+- `dashboard/` — live dashboard (state annunciator, live signal wave, device fabric, event timeline, tickets, QR codes); fonts are vendored, no CDN needed
 - `demo/` — replay mode and sample data generators (full demo with zero hardware)
 - `tests/` — fusion and placement-policy tests
-- `docs/hardware_setup.md` — hotspot, firewall, HTTPS/getUserMedia, and wiring notes
+- `docs/` — [hardware_setup.md](docs/hardware_setup.md) (hotspot, firewall, HTTPS, wiring, offline wheels), [demo_script.md](docs/demo_script.md) (5-scene run sheet + fallback ladder), [judge_qa.md](docs/judge_qa.md)
 
 ## Setup from scratch
 
+Requires Python 3.11+ (validated on 3.13 and 3.14).
+
 ```bash
+git clone https://github.com/pbhatt0022/dhwani.git
+cd dhwani
 python -m venv .venv
 .venv\Scripts\activate            # Windows (source .venv/bin/activate on Linux)
-pip install -r pc_orchestrator/requirements.txt
-pip install -r device_unoq/requirements.txt   # only needed for live/simulated sensing
+pip install --only-binary :all: -r pc_orchestrator/requirements.txt
+pip install --only-binary :all: -r device_unoq/requirements.txt   # only needed for live/simulated sensing
 ```
 
+`--only-binary :all:` guarantees a wheels-only install (no compiler needed). All
+packages ship win_arm64 wheels for Python 3.13, so this works on the Snapdragon AI PC;
+a fully offline install procedure is in [docs/hardware_setup.md](docs/hardware_setup.md).
 On the Snapdragon AI PC also: enable the mobile hotspot and open the firewall port —
-see [docs/hardware_setup.md](docs/hardware_setup.md).
+same doc.
+
+Note: `smbus2` (I2C driver) imports only on Linux; on Windows the sensor code
+automatically falls back to the built-in simulator, so `--simulate` mode works anywhere.
 
 ## Running replay mode (no hardware)
 
@@ -112,7 +122,8 @@ vision model variants per device, AI Cloud 100 fleet trend log.
 ## Team
 
 <!-- Names + emails required by the submission rules -->
-- TODO — add all members before submitting
+- Priyanka Bhatt — 108rash@gmail.com
+- TODO — add remaining members before submitting
 
 ## License
 

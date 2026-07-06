@@ -25,6 +25,8 @@ The phone camera API requires HTTPS (plain HTTP only works on localhost). Two op
 openssl req -x509 -newkey rsa:2048 -nodes -keyout key.pem -out cert.pem -days 30 -subj "/CN=dhwani"
 uvicorn pc_orchestrator.api_server:app --host 0.0.0.0 --port 8000 --ssl-keyfile key.pem --ssl-certfile cert.pem
 ```
+(In Git Bash on Windows, prefix with `MSYS_NO_PATHCONV=1` — otherwise `/CN=dhwani`
+gets mangled into a Windows path.)
 Accept the browser warning once on the phone. QR/phone URL becomes `https://...`.
 
 **B. Chrome flag fallback:** on the phone open
