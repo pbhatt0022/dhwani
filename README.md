@@ -161,7 +161,7 @@ inference endpoints.
 ## Team
 
 <!-- Names + emails required by the submission rules -->
-- Priyanka Bhatt — 108rash@gmail.com
+- Priyanka Bhatt — priyankabhatt0022@gmail.com
 - TODO — add remaining members before submitting
 
 ## License
