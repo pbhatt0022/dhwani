@@ -1,0 +1,4 @@
+name: dhwani-edge-node
+description: >
+  Vibration sensing edge node: STM32 samples an MPU6050 over I2C, Python computes
+  windowed features + anomaly score and streams events to the Dhwani AI PC hub.

@@ -6,7 +6,9 @@
 - [ ] Firewall port open (`netsh` one-liner in hardware_setup.md)
 - [ ] Server running: `uvicorn pc_orchestrator.api_server:app --host 0.0.0.0 --port 8000` (add `--ssl-keyfile key.pem --ssl-certfile cert.pem` for the phone camera)
 - [ ] Dashboard open full-screen on the AI PC, browser zoom set so the state word is readable from the back of the room
-- [ ] UNO Q on hotspot, baseline learned (`--learn-baseline 20` while fan runs healthy), publisher running
+- [ ] UNO Q on hotspot (`nmcli d wifi connect ...`), App Lab app from `device_unoq/app/`
+      running — first run auto-learns the baseline, so let the fan run healthy for ~25 s;
+      laptop fallback: `publish_event.py --learn-baseline 20` then plain `publish_event.py`
 - [ ] Phone on hotspot, on tripod, camera started, **healthy reference saved**
 - [ ] Fan running, obstruction object and battery slider within reach
 - [ ] Replay terminal pre-typed as fallback: `python demo/replay_demo.py --fresh`

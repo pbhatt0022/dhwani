@@ -39,3 +39,10 @@ sensing, features, anomaly scoring, fusion, placement, and phone vision are all 
 For the demo we use a low-cost I2C accelerometer to prove the sensing architecture. In
 industrial deployment this node takes a vibration-grade sensor such as ST's IIS3DWB;
 the pipeline is identical.
+
+**10. "What runs on the UNO Q's microcontroller vs its Linux side?"**
+The STM32 owns the physical pins, so it does the hard-real-time work: sampling the
+accelerometer at 250 Hz into a ring buffer. The Linux side pulls one-second windows
+over Arduino's Bridge RPC, computes features and the anomaly score in Python, and
+handles Wi-Fi. Deterministic sampling where it belongs, floating point and networking
+where they belong — that's the board's intended division of labor.
