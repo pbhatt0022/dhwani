@@ -160,9 +160,9 @@ inference endpoints.
 
 ## Team
 
-<!-- Names + emails required by the submission rules -->
-- Priyanka Bhatt — priyankabhatt0022@gmail.com
-- TODO — add remaining members before submitting
+- Priyanka Bhatt — priyankabhatt0022@gmail.com · [GitHub](https://github.com/pbhatt0022) · [LinkedIn](https://www.linkedin.com/in/priyanka-bhatt-57b90528b/)
+- Shreya Vidyadhar — shrevidh03@gmail.com · [GitHub](https://github.com/shrevid03) · [LinkedIn](https://www.linkedin.com/in/shreyavidyadhar003/)
+- Sharalee Padikkala — sharupd06@gmail.com · [GitHub](https://github.com/CodeSSP) · [LinkedIn](https://linkedin.com/in/sharalee-padikkala)
 
 ## License
 
