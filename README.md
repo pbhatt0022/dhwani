@@ -92,9 +92,9 @@ rule is what kills the false alarms that make workers stop listening.
 
 ## Team
 
-- [NAME] <[EMAIL]>
-- [NAME] <[EMAIL]>
-- [NAME] <[EMAIL]>
+- Priyanka Bhatt — priyankabhatt0022@gmail.com · [GitHub](https://github.com/pbhatt0022) · [LinkedIn](https://www.linkedin.com/in/priyanka-bhatt-57b90528b/)
+- Shreya Vidyadhar — shrevidh03@gmail.com · [GitHub](https://github.com/shrevid03) · [LinkedIn](https://www.linkedin.com/in/shreyavidyadhar003/)
+- Sharalee Padikkala — sharupd06@gmail.com · [GitHub](https://github.com/CodeSSP) · [LinkedIn](https://linkedin.com/in/sharalee-padikkala)
 
 ## Setup from scratch
 
