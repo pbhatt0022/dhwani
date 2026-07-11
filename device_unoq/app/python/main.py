@@ -8,11 +8,13 @@ AI PC hub over the hotspot.
 First run learns the healthy baseline automatically (fan must be running
 normally for ~25 s), then streaming starts.
 
-Set the hub URL via env if it is not the default Windows hotspot IP:
-    DHWANI_SERVER=http://192.168.137.1:8000
+Set the hub URL via env if it is not the default Windows hotspot IP — match the
+scheme to how the hub was started (https when it runs TLS for the phone camera):
+    DHWANI_SERVER=https://192.168.137.1:8000
 """
 import json
 import os
+import ssl
 import sys
 import time
 import urllib.request
@@ -22,15 +24,21 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))  # device_unoq/
 from arduino.app_utils import App, Bridge  # available inside App Lab on the UNO Q
 
+# anomaly_detector / feature_extractor: canonical copies live in device_unoq/ (found
+# via the sys.path insert when run from the repo); vendored copies sit next to this
+# file so the app/ folder is self-contained when deployed alone to ~/arduinoApps.
+
 from anomaly_detector import Baseline
 from feature_extractor import extract
 
-SERVER = os.environ.get("DHWANI_SERVER", "http://192.168.137.1:8000")
+SERVER = os.environ.get("DHWANI_SERVER", "https://192.168.137.1:8000")  # hub always runs TLS (phone camera)
 MACHINE = os.environ.get("DHWANI_MACHINE", "fan_01")
 RATE_HZ = 250            # keep in sync with SAMPLE_INTERVAL_US in the sketch
 BASELINE_WINDOWS = 20
 ANOMALY_THRESHOLD = 0.70
-BASELINE_PATH = Path(__file__).resolve().parent.parent.parent / f"baseline_{MACHINE}.json"
+# Next to this file: writable inside the App Lab container (three-dirs-up used to
+# resolve to /, which is read-only there) and persists if the app dir is a bind mount.
+BASELINE_PATH = Path(__file__).resolve().parent / f"baseline_{MACHINE}.json"
 
 baseline = None
 seq = 0
@@ -44,7 +52,10 @@ def fetch_window():
 def post(path, payload):
     req = urllib.request.Request(SERVER + path, data=json.dumps(payload).encode(),
                                  headers={"Content-Type": "application/json"})
-    urllib.request.urlopen(req, timeout=5)
+    # ponytail: hub runs HTTPS with a self-signed cert (phone camera needs it);
+    # skip verification — private hotspot, demo-only. Same fix as publish_event.py.
+    ctx = ssl._create_unverified_context() if SERVER.startswith("https") else None
+    urllib.request.urlopen(req, timeout=5, context=ctx)
 
 
 def ensure_baseline():
@@ -70,7 +81,8 @@ def loop():
     if baseline is None:
         status = Bridge.call("sensor_status")
         if status != "ok":
-            print(f"sensor problem: {status} — check wiring (VCC->3.3V GND SDA->A4 SCL->A5)")
+            print(f"sensor problem: {status} — check wiring (VCC->3.3V GND; SDA/SCL on the "
+                  f"dedicated digital-header pins next to AREF, not A4/A5)")
             time.sleep(2.0)
             return
         ensure_baseline()

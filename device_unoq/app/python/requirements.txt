@@ -1,0 +1,3 @@
+# Installed automatically by App Lab on deploy. If the venue has no internet,
+# preinstall on the board instead: sudo apt install python3-numpy
+numpy

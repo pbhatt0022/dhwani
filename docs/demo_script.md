@@ -2,12 +2,14 @@
 
 ## Preflight (do all of this BEFORE judges arrive)
 
-- [ ] AI PC hotspot on; note IP (usually `192.168.137.1`)
+- [ ] AI PC hotspot on — **Band 2.4 GHz, Power saving OFF** (see
+      [known_issues.md](known_issues.md) #4); note IP (usually `192.168.137.1`)
 - [ ] Firewall port open (`netsh` one-liner in hardware_setup.md)
 - [ ] Server running: `uvicorn pc_orchestrator.api_server:app --host 0.0.0.0 --port 8000` (add `--ssl-keyfile key.pem --ssl-certfile cert.pem` for the phone camera)
 - [ ] Dashboard open full-screen on the AI PC, browser zoom set so the state word is readable from the back of the room
-- [ ] UNO Q on hotspot (`nmcli d wifi connect ...`), App Lab app from `device_unoq/app/`
-      running — first run auto-learns the baseline, so let the fan run healthy for ~25 s;
+- [ ] UNO Q on hotspot (`nmcli d wifi connect ...`), App Lab app (imported zip,
+      [event_day_bringup.md](event_day_bringup.md) §4) running — **every** start
+      auto-learns the baseline, so let the fan run healthy for ~25 s;
       laptop fallback: `publish_event.py --learn-baseline 20` then plain `publish_event.py`
       (add `--server https://<hub-ip>:8000` whenever the hub runs HTTPS — the default is
       `http://localhost:8000` and events silently drop otherwise)
@@ -16,7 +18,8 @@
 - [ ] Phone on hotspot, on tripod, camera started, **healthy reference saved AFTER
       mounting** — a hand-held reference makes every cue a false confirmation
       (rehearsal-proven: hand-held ROI diff = 1.00 → false ALERT)
-- [ ] Fan running, obstruction object and battery slider within reach
+- [ ] Fan running, coin + blu-tack within reach — fault goes on the **blade tip**
+      (mid-blade decays; [known_issues.md](known_issues.md) #3), battery slider within reach
 - [ ] Replay terminal pre-typed as fallback: `python demo/replay_demo.py --fresh`
 
 ## Opening (20 s)

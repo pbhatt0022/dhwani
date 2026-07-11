@@ -6,6 +6,7 @@ ladder level 4, plan section 19). Start the server, open http://localhost:8000, 
 import argparse
 import itertools
 import json
+import ssl
 import time
 import urllib.request
 from datetime import datetime
@@ -21,7 +22,10 @@ def call(server, path, payload=None, method="POST"):
     req = urllib.request.Request(server + path, method=method,
                                  data=json.dumps(payload).encode() if payload else None,
                                  headers={"Content-Type": "application/json"})
-    urllib.request.urlopen(req, timeout=5)
+    # ponytail: hub uses a self-signed cert (phone camera needs HTTPS); skip
+    # verification — private hotspot, demo-only. Same fix as publish_event.py.
+    ctx = ssl._create_unverified_context() if server.startswith("https") else None
+    urllib.request.urlopen(req, timeout=5, context=ctx)
 
 
 def sensor_event(score, status, reason):

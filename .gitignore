@@ -6,3 +6,5 @@ __pycache__/
 pc_orchestrator/events.jsonl
 key.pem
 cert.pem
+dhwani-edge-node.zip
+.claude/settings.local.json

@@ -1,5 +1,8 @@
 # Hardware & venue setup
 
+For the sequenced event-day runbook (do this, then this, with checkpoints), see
+[event_day_bringup.md](event_day_bringup.md); this file is the reference detail.
+
 ## 1. AI PC Wi-Fi hotspot (first hour, minute 10)
 
 Settings → Network & internet → Mobile hotspot → On. Note the hotspot IP
@@ -42,29 +45,40 @@ relaunch Chrome.
 
 The UNO Q is two processors: a Qualcomm QRB2210 running Debian Linux (networking,
 Python) and an STM32U585 MCU (Zephyr) that **owns the header pins and the Qwiic
-connector** (Qwiic = I2C4 on STM32 pins PD12/PD13, 3.3 V only, `Wire1`; header
-A4/A5 = `Wire`). Linux and the MCU talk through Arduino's Bridge RPC
-(`arduino-router` service).
+connector** (Qwiic = I2C4 on STM32 pins PD12/PD13, 3.3 V only, `Wire1`; `Wire` =
+the **dedicated SDA/SCL pins** on the digital header next to AREF — **not A4/A5**,
+verified on hardware July 11, see [bringup_test_results.md](bringup_test_results.md)).
+Linux and the MCU talk through Arduino's Bridge RPC (`arduino-router` service).
 
-**Primary sensing path (in the repo, ready to flash):** `device_unoq/app/` is an
+**Primary sensing path (hardware-verified July 11):** `device_unoq/app/` is an
 App Lab app — the sketch samples the MPU6050 at 250 Hz into a ring buffer, Python
 fetches 1 s windows via `Bridge.call("read_window")`, scores them with the shared
-feature/anomaly modules, and POSTs to the hub. Open App Lab on the UNO Q, load the
-app, set `DHWANI_SERVER` if the hub isn't at the default hotspot IP. First run
-auto-learns the baseline (~25 s of healthy running).
+feature/anomaly modules, and POSTs to the hub. **App Lab runs on the host PC**
+(Windows ARM installer), with the UNO Q connected over USB-C; import the app as a
+zip (`python device_unoq/make_app_zip.py`, then My Apps → Import) and hit Run —
+it flashes the sketch and starts the Python side in a container on the board.
+Set `DHWANI_SERVER` only if the hub isn't at the default hotspot IP. Every app
+start learns the baseline fresh (~25 s of healthy running) — the container
+filesystem does not persist. Full flow + measured results:
+[bringup_test_results.md](bringup_test_results.md); pitfalls:
+[known_issues.md](known_issues.md).
 
 **Fallback path:** if the Linux side exposes a usable `/dev/i2c-*` bus on the
 headers (check with `i2cdetect -l`, then `i2cdetect -y <bus>` for `0x68`),
 `publish_event.py` works unchanged. Don't count on it; the Bridge app is the plan.
 
-### MPU6050 wiring (UNO headers, `Wire` bus)
+### MPU6050 wiring (`Wire` bus — hardware-verified July 11)
 
 | MPU6050 | UNO Q |
 | --- | --- |
-| VCC | 3.3 V |
+| VCC | 3.3 V (never 5 V) |
 | GND | GND |
-| SDA | A4 |
-| SCL | A5 |
+| SDA | **SDA** (dedicated pin, digital header, next to AREF) |
+| SCL | **SCL** (dedicated pin, digital header, outermost) |
+
+**Not A4/A5** — on the UNO Q's Zephyr core those are not the `Wire` bus (an I2C
+scan finds nothing there; moving the same jumpers to the dedicated pins made the
+sensor answer at 0x68 immediately).
 
 Mount rigidly on the fan/motor housing (zip tie + strong double-sided tape), near the
 motor, wires strain-relieved. The sensor goes **on the machine, not the bench** — that's

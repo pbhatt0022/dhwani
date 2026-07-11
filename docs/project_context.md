@@ -64,7 +64,9 @@ money shot.
 ## UNO Q — the finding that changed the design (July 7, verified vs Arduino docs)
 
 The UNO Q's **header pins and Qwiic connector belong to the STM32U585 MCU**, not the
-Linux processor (Qwiic = I2C4 on PD12/PD13, 3.3 V, `Wire1`; headers A4/A5 = `Wire`).
+Linux processor (Qwiic = I2C4 on PD12/PD13, 3.3 V, `Wire1`; `Wire` = the dedicated
+SDA/SCL pins on the digital header — **not A4/A5**, hardware-verified July 11, see
+[bringup_test_results.md](bringup_test_results.md)).
 Linux (Qualcomm QRB2210, Debian) ↔ MCU via Arduino **Bridge RPC** (sketch:
 `Bridge.provide(name, fn)`; Python: `Bridge.call(name)` via `arduino.app_utils`;
 never call Bridge.call inside a provide handler — deadlock). So the primary sensing
@@ -72,9 +74,10 @@ path is the App Lab app in [device_unoq/app/](../device_unoq/app/): sketch sampl
 ring buffer → Python fetches CSV windows → scores → POSTs. Direct `/dev/i2c` from
 Linux MAY exist but is undocumented — treat `publish_event.py` without `--simulate`
 as a venue-day fallback experiment only. Wi-Fi join from the UNO Q shell:
-`sudo nmcli d wifi connect <SSID> password <PW>`. This app is **untested on hardware**
-(no board until event day) — it compiles from documented APIs; expect to debug it in
-event hour 1.
+`sudo nmcli d wifi connect <SSID> password <PW>`. This app is **hardware-verified
+(July 11)** — full bring-up results in
+[bringup_test_results.md](bringup_test_results.md), and every pitfall hit along
+the way (with the fix and the reasoning) is in [known_issues.md](known_issues.md).
 
 ## Cloud AI 100 = Cirrascale inference (not storage)
 
