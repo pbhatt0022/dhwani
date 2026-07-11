@@ -2,10 +2,14 @@
 Runs identically on a laptop with --simulate. Run from this directory:
 
     python publish_event.py --simulate healthy --learn-baseline 20   # once, at demo start
-    python publish_event.py --simulate fault                          # then stream events
+    python publish_event.py --simulate fault    # continuous anomaly -> confirmed ALERT (scene 2)
+    python publish_event.py --simulate bump     # transient spike every ~10th window -> SUPPRESSED
+                                                 # (scene 3 - a sustained 'fault' will NOT stay
+                                                 # suppressed past 3s; use 'bump' for that scene)
 """
 import argparse
 import json
+import ssl
 import time
 import urllib.request
 from datetime import datetime
@@ -20,7 +24,10 @@ ANOMALY_THRESHOLD = 0.70
 def post(server, path, payload):
     req = urllib.request.Request(server + path, data=json.dumps(payload).encode(),
                                  headers={"Content-Type": "application/json"})
-    urllib.request.urlopen(req, timeout=5)
+    # ponytail: hub uses a self-signed cert (phone camera needs HTTPS); skip
+    # verification — private hotspot, demo-only. Pin the cert if this outlives the demo.
+    ctx = ssl._create_unverified_context() if server.startswith("https") else None
+    urllib.request.urlopen(req, timeout=5, context=ctx)
 
 
 def main():

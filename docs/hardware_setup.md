@@ -16,7 +16,7 @@ netsh advfirewall firewall add rule name="Dhwani" dir=in action=allow protocol=T
 
 Symptom if you skip this: server runs fine locally, phone and UNO Q "can't connect".
 
-## 3. getUserMedia secure context (test before the event!)
+## 3. getUserMedia secure context (verified on a real Android, July 10)
 
 The phone camera API requires HTTPS (plain HTTP only works on localhost). Two options:
 
@@ -28,6 +28,11 @@ uvicorn pc_orchestrator.api_server:app --host 0.0.0.0 --port 8000 --ssl-keyfile 
 (In Git Bash on Windows, prefix with `MSYS_NO_PATHCONV=1` — otherwise `/CN=dhwani`
 gets mangled into a Windows path.)
 Accept the browser warning once on the phone. QR/phone URL becomes `https://...`.
+
+When the hub runs HTTPS, **every** event publisher must target `https://` too —
+`publish_event.py` defaults to `http://localhost:8000` and drops events silently
+otherwise. It accepts the self-signed cert automatically (July 10 fix). Same for the
+UNO Q quick-start commands in §5: match the scheme to how the hub was started.
 
 **B. Chrome flag fallback:** on the phone open
 `chrome://flags/#unsafely-treat-insecure-origins-as-secure`, add `http://<pc-ip>:8000`,

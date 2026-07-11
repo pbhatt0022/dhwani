@@ -9,7 +9,13 @@
 - [ ] UNO Q on hotspot (`nmcli d wifi connect ...`), App Lab app from `device_unoq/app/`
       running — first run auto-learns the baseline, so let the fan run healthy for ~25 s;
       laptop fallback: `publish_event.py --learn-baseline 20` then plain `publish_event.py`
-- [ ] Phone on hotspot, on tripod, camera started, **healthy reference saved**
+      (add `--server https://<hub-ip>:8000` whenever the hub runs HTTPS — the default is
+      `http://localhost:8000` and events silently drop otherwise)
+- [ ] Phone **charged (>50%) or on a power bank** — below ~25% the placement policy
+      moves vision to the PC and the phone stops getting cues (this hijacked a rehearsal)
+- [ ] Phone on hotspot, on tripod, camera started, **healthy reference saved AFTER
+      mounting** — a hand-held reference makes every cue a false confirmation
+      (rehearsal-proven: hand-held ROI diff = 1.00 → false ALERT)
 - [ ] Fan running, obstruction object and battery slider within reach
 - [ ] Replay terminal pre-typed as fallback: `python demo/replay_demo.py --fresh`
 

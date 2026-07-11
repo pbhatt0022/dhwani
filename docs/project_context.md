@@ -1,7 +1,7 @@
 # Project context — read this first if you are a coding agent
 
-Everything needed to be current on this project, big and small. Last updated July 7,
-2026 (event minus 4 days). Deeper detail lives in the sibling docs; this file is the map.
+Everything needed to be current on this project, big and small. Last updated July 11,
+2026 (event day). Deeper detail lives in the sibling docs; this file is the map.
 
 ## The event
 
@@ -140,23 +140,36 @@ tokens at load. Two-tier captions: tracked-uppercase on instrument tiles, quiete
 
 **Verified working**: full 5-scene replay end-to-end (many runs); 10/10 tests; fresh
 wheels-only venv install; dashboard + phone UI in browser incl. an a11y/design audit
-(5 findings found and fixed: disabled-button specificity, state-word clamp overflow,
-aria-live, canvas token colors, caption tiers); simulator fault/healthy separation
-(healthy ≈ 0.16, fault = 1.0); ARM64 wheel availability.
+(5 findings found and fixed); simulator fault/healthy separation (healthy ≈ 0.16,
+fault = 1.0); ARM64 wheel availability. **July 10 real-phone rehearsal (home Wi-Fi,
+HTTPS)**: phone camera + ROI + healthy reference + WS + real battery heartbeats all
+work on a real Android; scene 2 confirmed (phone ROI diff 0.97 → ALERT + ticket);
+scene 3 confirmed (bump + still phone → ROI diff 0.05 → SUPPRESSED, twice); scene 4
+confirmed with a REAL PC webcam (opencv installed; ratio 0.138 on a hand-wave →
+ALERT, no "SIMULATED" in reason) — and the placement flip was triggered by the
+phone's real battery dying below 16%, not the slider.
 
-**Not yet done/tested**: phone app on a real Android (HTTPS path prepared, untested);
-any real accelerometer (not purchased yet); UNO Q app on hardware (no board until
-event); Cirrascale API (no credits yet); cloud trend stretch (not implemented);
-backup video; teammate names in README; dress rehearsal.
+**Rehearsal-proven operational rules**: start with the phone charged (>50%) — below
+~25% placement moves vision to the PC and the phone stops getting cues; save the
+healthy reference only after the phone is mounted — hand-held gives ROI diff 1.00
+and a false ALERT on every cue.
+
+**Known cosmetic bug (open)**: phone vision events are timestamped UTC while all
+other events are IST (+05:30) — camera_roi.js builds the timestamp without the local
+offset, so the dashboard timeline shows out-of-order times. Fusion is unaffected.
+
+**Not yet done/tested**: hotspot + firewall rehearsal (netsh rule not yet added — the
+existing "Python" allow-rules cover C:\python314, NOT the .venv python); any real
+accelerometer (not purchased yet); UNO Q app on hardware (no board until event);
+Cirrascale API (no credits yet); cloud trend stretch (not implemented); backup video;
+dress rehearsal.
 
 ## Git state
 
-Remote `https://github.com/pbhatt0022/dhwani`, branch `main`. Pushed: `dff34b0`
-(v1 everything), `87a0571` (demo docs + wheels procedure), `da3a61c` (repo refs).
-**Uncommitted in the working tree right now**: judge-first README rewrite,
-docs/architecture.md, this file, device_unoq/app/ (UNO Q App Lab app),
-hardware_setup UNO Q/Cirrascale sections, PRODUCT.md moved into docs/. The user
-interrupted two commit attempts — get explicit approval before committing.
+Remote `https://github.com/pbhatt0022/dhwani`, branch `main`, working tree clean
+after the July 11 commits (real-phone rehearsal fixes + SOP-grounded tickets).
+Get explicit approval before committing; `git fetch` before every push — a teammate
+has edited the README directly on GitHub before.
 
 ## Immediate TODO (owner: Priyanka, deadlines real)
 
