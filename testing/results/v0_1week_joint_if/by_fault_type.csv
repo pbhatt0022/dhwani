@@ -1,0 +1,10 @@
+fault_type,n_fans,detected,detection_rate,mean_row_recall,mean_row_precision
+"efficiency_loss (whole-week slow power creep, single-factor)",6.0,0.0,0.0,0.021,0.68
+overheat_cooling_fault (temp decouples from load),7.0,0.0,0.0,0.025,0.392
+sensor_drift_temp (single-channel slow miscalibration),5.0,0.0,0.0,0.017,0.77
+"bearing_wear (gradual, correlated 4-factor creep)",14.0,3.0,0.214,0.028,0.488
+belt_slip_load_dependent (only under high duty),6.0,2.0,0.333,0.274,0.579
+electrical_fault (erratic power variance + drift),7.0,3.0,0.429,0.146,0.517
+intermittent_stall (sparse short multi-factor dropouts),2.0,1.0,0.5,1.0,0.422
+cascading_fault (imbalance -> bearing -> thermal),8.0,5.0,0.625,0.069,0.702
+"rotor_imbalance (step change, vib+sound dominant)",5.0,4.0,0.8,0.102,0.547

@@ -7,7 +7,7 @@ The flow the voicebot follows for every spoken question:
                               │ per-machine snapshots /api/machines serves
                               │ (Isolation Forest scores from both the
                               │ accelerometer and the Adafruit heat/sound/power
-                              │ node, fusion decisions, PM status)
+                              │ node, fusion decisions, forecasts)
                               ▼
                        local SLM (phi4-mini) reasons over that state
                               │ one concise English answer
@@ -35,7 +35,7 @@ MODEL = (os.environ.get("DHWANI_SLM_MODEL")
          or os.environ.get("OLLAMA_MODEL") or "phi4-mini")
 TIMEOUT_S = float(os.environ.get("DHWANI_SLM_TIMEOUT", "30"))
 
-SYSTEM_PROMPT = """You are Dhwani, the voice assistant of a factory condition-monitoring system for rotating machinery. You are given the LIVE fleet state as JSON: one entry per machine with its status (ok / watch / alert / no_data), the latest anomaly scores from two independent detectors (vibration = accelerometer node, hsp = heat/sound/power node, both 0..1 where >=0.7 is anomalous), the flagged channel, and the fusion engine's decision and explanation.
+SYSTEM_PROMPT = """You are Dhwani, the voice assistant of a factory condition-monitoring system for rotating machinery. You are given the LIVE fleet state as JSON: one entry per machine with its status (ok / watch / alert / no_data), the latest anomaly scores from two independent detectors (vibration = accelerometer node, hsp = heat/sound/power node, both 0..1 where >=0.7 is anomalous), the flagged channel, the fusion engine's decision and explanation, and any predictive forecast.
 
 Most machines also carry a "pm" block from the predictive-maintenance analyzer (per-channel profile + Isolation Forest + frozen-anchor detector, benchmark F1 0.98): verdict HEALTHY/ANOMALOUS, which channels faulted, the likely fault cause, spike (stall) event count, and days_to_maintenance (0 = maintenance needed now, null = not within the 14-day horizon).
 
@@ -85,6 +85,9 @@ def _compact_state(machines: list) -> list:
         if f:
             entry["decision"] = f.get("decision")
             entry["explanation"] = f.get("explanation")
+        fc = m.get("forecast")
+        if fc and fc.get("will_be_anomalous"):
+            entry["forecast"] = f"may fail soon ({fc.get('channel_flagged')})"
         pm = m.get("pm")
         if pm:
             entry["pm"] = {

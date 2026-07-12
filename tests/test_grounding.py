@@ -1,5 +1,5 @@
 """SOP grounding layer: chunking, Appendix-A lookup, fault classification,
-and the ticket fallback path. Deliberately dependency-free - everything here
+and the ticket fallback path. Deliberately chromadb-free — everything here
 must pass on a bare install, mirroring how the hub degrades."""
 import pathlib
 import sys
@@ -17,7 +17,7 @@ def test_chunking_is_section_aware():
     refs = {c.section_ref for c in chunks}
     assert "8.1" in refs and "10.2" in refs  # fault taxonomy + T1 protocol citable
     bearing = [c for c in chunks if c.metadata.get("fault_code") == "bearing_wear"]
-    assert bearing, "fault_code metadata must tag the Â§8.x sections"
+    assert bearing, "fault_code metadata must tag the §8.x sections"
 
 
 def test_appendix_lookup_is_deterministic():
@@ -51,7 +51,8 @@ def test_classify_fault_rules():
 
 
 def test_event_retrieval_guarantees_fault_section():
-    """Retrieval must always include the fault section chunk."""
+    """Hybrid retrieval must always include the fault's own §8.x chunk —
+    works on either backend (chromadb or the pure-Python fallback store)."""
     import tempfile
     index = sop_rag.SopIndex(persist_dir=tempfile.mkdtemp(prefix="chroma_test_"))
     index.build(sop_rag.chunk_sop(SOP_TEXT))
@@ -79,4 +80,3 @@ if __name__ == "__main__":
         if name.startswith("test_"):
             fn()
             print(f"ok  {name}")
-

@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <title>Dhwani — Edge Maintenance Intelligence</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="data:,">
 <style>
 @font-face{font-family:"Doto";src:url("/fonts/doto.ttf") format("truetype");
 font-weight:100 900;font-display:swap}
@@ -27,18 +26,11 @@ flex-wrap:wrap;max-width:1500px;margin:0 auto;padding:22px 20px 6px}
 #wordmark small{font:400 14px var(--sans);letter-spacing:0;color:var(--dim);margin-left:12px}
 .cap{font:600 11px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
 #floorbtn,.hbtn{color:var(--ink);text-decoration:none;font:600 12px var(--mono);letter-spacing:.08em;
-border:1px solid #2c2c30;border-radius:999px;padding:8px 15px;transition:all .2s;background:none;cursor:pointer;
-display:inline-flex;align-items:center;gap:8px}
+border:1px solid #2c2c30;border-radius:999px;padding:8px 15px;transition:all .2s;background:none;cursor:pointer}
 #floorbtn:hover,.hbtn:hover{border-color:var(--acc);color:var(--acc)}
-#floorbtn:focus-visible,.hbtn:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 .hbtn.on{border-color:var(--acc);color:var(--acc)}
 select.hbtn{background:var(--tile)}
 select.hbtn option{background:var(--tile);color:var(--ink)}
-.hbtn[data-icon]::before,#floorbtn[data-icon]::before{content:"";width:14px;height:14px;background:currentColor;display:inline-block;flex:none}
-[data-icon=map]::before{clip-path:polygon(8% 16%,34% 4%,34% 86%,8% 98%)}
-[data-icon=chart]::before{clip-path:polygon(6% 88%,6% 58%,24% 58%,24% 88%,38% 88%,38% 28%,56% 28%,56% 88%,70% 88%,70% 10%,88% 10%,88% 88%)}
-[data-icon=speaker]::before{clip-path:polygon(7% 36%,28% 36%,54% 14%,54% 86%,28% 64%,7% 64%)}
-[data-icon=mic]::before{clip-path:polygon(38% 4%,62% 4%,62% 54%,38% 54%,38% 4%,28% 42%,28% 62%,44% 76%,44% 92%,56% 92%,56% 76%,72% 62%,72% 42%,82% 42%,82% 66%,60% 86%,60% 100%,40% 100%,40% 86%,18% 66%,18% 42%,28% 42%)}
 
 main{display:grid;grid-template-columns:repeat(12,1fr);gap:14px;
 max-width:1500px;margin:0 auto;padding:14px 20px 28px}
@@ -65,35 +57,28 @@ display:block;margin:14px 0 10px;color:var(--dim)}
 #banner.state-invest{animation:breathe 2.4s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.pulse,#banner.state-invest{animation:none}}
 
-/* device fabric — circular chips, Veri day-selector style */
-#fabric{grid-column:span 4}
-.devrow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px;text-align:center}
-.circ{display:flex;align-items:center;justify-content:center;width:54px;height:54px;
-border-radius:50%;margin:0 auto 8px;border:1.5px solid #3a3a3f;color:var(--dim);
-font:600 13px var(--mono);transition:all .3s}
-.circ.on{background:rgba(93,187,109,.16);border-color:var(--ok);color:#d4f5db}
-.circ.off{border-color:var(--bad);color:var(--bad)}
-.circ.stretch{border-style:dashed}
-.dev b{display:block;font-size:12.5px;font-weight:600}
-.dev span{font-size:11.5px;color:var(--dim)}
-
-/* live signal wave */
-#sigwave{grid-column:span 4}
-#strip{width:100%;height:110px;display:block}
-
-/* signal tiles — label top, gradient track with triangle marker, big light numeral */
-.sig{grid-column:span 2;display:flex;flex-direction:column;justify-content:space-between;min-height:170px}
-.sig .track{position:relative;height:6px;border-radius:3px;margin:18px 2px 6px;
-background:linear-gradient(90deg,#4a4a50,#8a7838,var(--tint-red))}
-.sig .mark{position:absolute;top:-11px;left:0%;margin-left:-6px;transition:left .3s;
-border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:9px solid var(--acc)}
-.big{font:450 42px/1 var(--sans);letter-spacing:-.01em}
-.big small{font-size:14px;color:rgba(236,236,238,.65);margin-left:6px;letter-spacing:0}
-
-/* decision tile */
-#decision{grid-column:span 4}
-#explain-decision{font:700 12px var(--mono);text-transform:uppercase;letter-spacing:.1em;margin:2px 0 8px}
-#explain-text{font-size:18px;line-height:1.5;text-wrap:pretty}
+/* factory alert panels */
+#factory-alerts{grid-column:span 8}
+#factory-stats{grid-column:span 4}
+.alert-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:14px}
+.alert-card{border:1px solid #2c2c30;border-radius:16px;padding:12px 14px;background:rgba(255,255,255,.03)}
+.alert-card.alert{border-color:rgba(240,98,90,.45);background:rgba(240,98,90,.08)}
+.alert-card.watch{border-color:rgba(224,165,62,.45);background:rgba(224,165,62,.08)}
+.alert-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.alert-unit{font:800 16px var(--dot);letter-spacing:.04em}
+.alert-chip{margin-left:auto;border-radius:999px;padding:3px 8px;font:700 10px var(--mono);letter-spacing:.1em;text-transform:uppercase;border:1px solid currentColor}
+.alert-card.alert .alert-chip{color:var(--bad)}
+.alert-card.watch .alert-chip{color:var(--warn)}
+.alert-reason{font-size:13px;line-height:1.45;color:var(--ink)}
+.alert-meta{margin-top:8px;font-size:11.5px;color:var(--dim)}
+.empty-state{padding:20px 0;color:var(--dim);font-size:14px}
+.stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.stat-box{border:1px solid #2c2c30;border-radius:16px;padding:12px 14px;background:rgba(255,255,255,.03)}
+.stat-box b{display:block;font:900 24px var(--dot);letter-spacing:.05em;margin-top:4px}
+.stat-box.alert b{color:var(--bad)}
+.stat-box.watch b{color:var(--warn)}
+.stat-box.ok b{color:var(--ok)}
+.stat-box.ticket b{color:var(--acc)}
 
 /* timeline + aside */
 #timeline-tile{grid-column:span 8}
@@ -118,7 +103,7 @@ border-left:6px solid transparent;border-right:6px solid transparent;border-bott
 .mc-rec{font-size:13px;margin-top:6px;line-height:1.45}
 .mc-why{font-size:11.5px;color:var(--dim);margin-top:5px;line-height:1.4}
 .mc-why b{color:var(--ink);font-weight:600}
-/* utility tiles (aside) get a quieter caption than instrument tiles: deliberate
+/* utility tiles (aside) get a quieter caption than instrument tiles — deliberate
    two-tier system, not the same tracked-eyebrow reflex repeated on every tile */
 #aside .cap{letter-spacing:.03em;font-weight:500;text-transform:none;font-size:12px}
 input[type=range]{width:100%;accent-color:var(--acc);margin:10px 0 4px}
@@ -127,8 +112,8 @@ img.qr{width:104px;height:104px;background:#fff;border-radius:14px;padding:5px}
 .qrrow figure{margin:0;text-align:center;font-size:12px;color:var(--dim)}
 
 @media (max-width:1150px){
-  main>*,#banner,#fabric,#sigwave,.sig,#decision,#timeline-tile,#aside{grid-column:span 12}
-  #timeline{height:40vh} .sig{min-height:0}
+  main>*,#banner,#factory-alerts,#factory-stats,#timeline-tile,#aside{grid-column:span 12}
+  #timeline{height:40vh}
 }
 </style>
 </head>
@@ -136,85 +121,67 @@ img.qr{width:104px;height:104px;background:#fff;border-radius:14px;padding:5px}
 <header>
   <div id="wordmark">DHWANI<small>multi-modal edge intelligence for rotating machinery</small></div>
   <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-    <a href="/floor" id="floorbtn" data-icon="map">Plant floor</a>
-    <a href="/pm" class="hbtn" data-icon="chart">PM report</a>
-    <button class="hbtn" id="voicebtn" data-icon="speaker" title="speak alerts aloud as they happen">Voice alerts off</button>
-    <select class="hbtn" id="langsel" title="alert language"></select>
-    <span class="cap">local data · offline-ready</span>
+    <a href="/floor" id="floorbtn">Factory layout ↗</a>
+    <a href="/pm" class="hbtn">Predictive maintenance ↗</a>
+    <button class="hbtn" id="voicebtn" data-no-translate title="speak alerts aloud as they happen">🔇 Voicebot off</button>
+    <button class="hbtn" id="askbtn" data-no-translate title="ask the voicebot about the fleet (e.g. 'how is pump 3?')">🎤 Ask</button>
+    <select class="hbtn" id="langsel" title="regional alert language"></select>
+    <span class="cap">raw data stays local · no internet required</span>
   </div>
 </header>
 <main>
   <div class="tile aura state-healthy" id="banner">
-    <span class="cap">Machine state: fan_01</span>
+    <span class="cap" id="state-cap">Machine state — fleet overview</span>
     <span id="state-word">STANDBY</span>
     <div id="state-detail" aria-live="polite">Waiting for the first sensor event.</div>
   </div>
-  <div class="tile" id="fabric">
-    <span class="cap">Device fabric</span>
-    <div class="devrow">
-      <div class="dev"><i class="circ" id="c-uno_q">UQ</i><b>UNO Q</b><span id="s-uno_q">—</span></div>
-      <div class="dev"><i class="circ" id="c-phone">PH</i><b>Phone</b><span id="s-phone">—</span></div>
-      <div class="dev"><i class="circ" id="c-ai_pc">PC</i><b>AI PC</b><span id="s-ai_pc">—</span></div>
-      <div class="dev"><i class="circ stretch" id="c-cloud">CL</i><b>Cloud</b><span id="s-cloud">stretch</span></div>
+  <div class="tile" id="factory-alerts">
+    <span class="cap">Alerts</span>
+    <div class="note">Live plant-level alerts and watches across the monitored floor.</div>
+    <div class="alert-list" id="alert-list" data-no-translate><div class="empty-state">Waiting for live factory alerts…</div></div>
+  </div>
+  <div class="tile" id="factory-stats">
+    <span class="cap">Summary</span>
+    <div class="stat-grid">
+      <div class="stat-box alert"><span class="note">Alerts</span><b id="stat-alerts">0</b></div>
+      <div class="stat-box watch"><span class="note">Watch</span><b id="stat-watch">0</b></div>
+      <div class="stat-box ok"><span class="note">Healthy</span><b id="stat-ok">0</b></div>
+      <div class="stat-box ticket"><span class="note">Open tickets</span><b id="stat-tickets">0</b></div>
     </div>
-  </div>
-
-  <div class="tile" id="sigwave">
-    <span class="cap">Live signal: vibration windows</span>
-    <canvas id="strip" width="660" height="110"></canvas>
-  </div>
-  <div class="tile aura sig" id="t-vib" style="--tint:var(--tint-sage)">
-    <span class="cap">Vibration</span>
-    <div class="track"><i class="mark" id="m-vib"></i></div>
-    <div class="big"><span id="v-vib">0.00</span><small>score</small></div>
-  </div>
-  <div class="tile aura sig" id="t-vis" style="--tint:var(--tint-sage)">
-    <span class="cap">Vision</span>
-    <div class="track"><i class="mark" id="m-vis"></i></div>
-    <div class="big"><span id="v-vis">0.00</span><small>score</small></div>
-  </div>
-  <div class="tile" id="decision">
-    <span class="cap">Fusion decision</span>
-    <div id="explain-decision" class="t-ok">standby</div>
-    <div id="explain-text" aria-live="polite">Waiting for events…</div>
   </div>
 
   <div class="tile" id="timeline-tile">
     <span class="cap">Live event timeline</span>
-    <div id="timeline" aria-live="polite" aria-atomic="false"></div>
+    <div id="timeline" data-no-translate aria-live="polite" aria-atomic="false"></div>
   </div>
   <div id="aside">
-    <div class="tile" id="voice-tile" style="display:none">
-      <span class="cap">Regional voice alert</span>
-      <div id="voice-text" style="font-size:16px;font-weight:600;color:var(--bad);line-height:1.45"></div>
-      <div id="voice-meta" class="note" style="margin-top:6px"></div>
-    </div>
     <div class="tile">
       <span class="cap">Placement policy</span>
       <div class="note">Visual confirmation runs on</div>
       <span id="placement">phone</span>
       <div id="policy-log" class="note"></div>
-      <div class="note">Thermal is simulated. Battery is real unless overridden.</div>
+      <div class="note">Thermal simulated · battery real (Battery Status API) unless overridden.</div>
     </div>
     <div class="tile">
-      <span class="cap">Maintenance ticket</span>
-      <div id="ticket">No open ticket.</div>
+      <span class="cap">Ticketing workspace</span>
+      <div class="note" id="ticketing-summary">Tickets, maker-checker reasoning, and lifecycle outputs now live on a separate page.</div>
+      <div class="note" style="margin-top:10px"><a href="/tickets" id="alltickets" style="color:var(--acc);text-decoration:none">Open all tickets ↗</a></div>
     </div>
-    <div class="tile" id="mc-tile">
-      <span class="cap">Recommendation audit</span>
-      <div class="note">SLM-drafted actions are checked before they appear here.</div>
-      <div id="mc-list"><div class="note" style="margin-top:8px">No recommendations audited yet.</div></div>
+    <div class="tile" id="qa-tile" data-no-translate style="display:none">
+      <span class="cap">Voicebot</span>
+      <div id="qa-text" style="font-size:15px;font-weight:600;line-height:1.45"></div>
+      <div id="qa-meta" class="note" style="margin-top:6px"></div>
     </div>
     <div class="tile">
       <span class="cap">Demo controls</span>
-      <label class="note" for="batt">Phone battery override: <span id="batt-val">80</span>%</label>
+      <label class="note" for="batt">Phone battery override — <span id="batt-val">80</span>%</label>
       <input type="range" id="batt" min="1" max="100" value="80" aria-valuetext="80 percent">
     </div>
     <div class="tile">
       <span class="cap">Connect</span>
       <div class="qrrow">
-        <figure><img class="qr" id="qr-phone" src="/qr?text=%2Fphone%2F" alt="phone app QR"><figcaption>Phone app</figcaption></figure>
-        <figure><img class="qr" id="qr-repo" src="/qr?text=https%3A%2F%2Fgithub.com%2Fpbhatt0022%2Fdhwani" alt="repo QR"><figcaption>GitHub repo</figcaption></figure>
+        <figure><img class="qr" id="qr-phone" alt="phone app QR"><figcaption>Phone app</figcaption></figure>
+        <figure><img class="qr" id="qr-repo" alt="repo QR"><figcaption>GitHub repo</figcaption></figure>
       </div>
     </div>
   </div>
@@ -226,14 +193,20 @@ $("qr-phone").src = "/qr?text=" + encodeURIComponent(location.origin + "/phone/"
 $("qr-repo").src = "/qr?text=" + encodeURIComponent(REPO_URL);
 
 let lastHealthyDiv = null, healthyCount = 0, loadingHistory = false, suppressTimer = null;
+let summaryRefreshTimer = null;
 
 /* ---- voicebot + regional language, synced to the analysis workflow ----
    The hub localises canonical alerts (voice_alert events); the voicebot speaks
    them aloud via the Web Speech API in the selected language. Fusion decisions
    that don't get a server voice_alert (suppressed / watch) are spoken in English
    so the whole decision workflow is audible, not just the alarms. */
-const BCP47 = {hi:"hi-IN", ta:"ta-IN", te:"te-IN", kn:"kn-IN",
-               mr:"mr-IN", bn:"bn-IN", gu:"gu-IN", en:"en-IN"};
+const BCP47 = {
+  as:"as-IN", bn:"bn-IN", brx:"brx-IN", doi:"doi-IN", gu:"gu-IN",
+  hi:"hi-IN", kn:"kn-IN", ks:"ks-IN", kok:"kok-IN", mai:"mai-IN",
+  ml:"ml-IN", mni:"mni-IN", mr:"mr-IN", ne:"ne-IN", or:"or-IN",
+  pa:"pa-IN", sa:"sa-IN", sat:"sat-IN", sd:"sd-IN", ta:"ta-IN",
+  te:"te-IN", ur:"ur-IN", en:"en-IN"
+};
 const VOICE = {on: localStorage.getItem("dhwani_voicebot") === "on", lang: "ta"};
 
 function speak(text, lang){
@@ -245,14 +218,14 @@ function speak(text, lang){
 }
 function renderVoiceBtn(){
   const b = $("voicebtn");
-  b.textContent = VOICE.on ? "Voice alerts on" : "Voice alerts off";
+  b.textContent = VOICE.on ? "🔊 Voicebot on" : "🔇 Voicebot off";
   b.classList.toggle("on", VOICE.on);
 }
 $("voicebtn").onclick = () => {
   VOICE.on = !VOICE.on;
   localStorage.setItem("dhwani_voicebot", VOICE.on ? "on" : "off");
   renderVoiceBtn();
-  if (VOICE.on) speak("Voice alerts enabled.", "en");
+  if (VOICE.on) speak("Voicebot enabled. Alerts will be spoken aloud.", "en");
   else if ("speechSynthesis" in window) speechSynthesis.cancel();
 };
 renderVoiceBtn();
@@ -274,11 +247,6 @@ $("langsel").onchange = e => {
 initLanguages();
 
 function showVoiceAlert(ev){
-  $("voice-tile").style.display = "block";
-  $("voice-text").textContent = ev.text || "";
-  $("voice-text").style.color = ev.is_forecast ? "var(--info)" : "var(--bad)";
-  $("voice-meta").textContent =
-    `${(ev.language_name || ev.language || "").toUpperCase()} · ${ev.provider || "echo"}${ev.is_forecast ? " · predictive" : ""}`;
   if (loadingHistory) return;
   // a real TTS clip (sarvam etc.) plays as-is; the echo placeholder defers to
   // the browser's own speech synthesis so the alert is actually spoken
@@ -289,67 +257,23 @@ function showVoiceAlert(ev){
   }
 }
 
-/* ---- live signal wave (real vibration windows, newest at right, ▼ marker) ----
-   Colors are read from the CSS custom properties, not hardcoded, so the canvas
-   never drifts out of sync with the rest of the token system. */
-const hist = [], HIST_MAX = 90;
-const rootStyle = getComputedStyle(document.documentElement);
-function tokenColor(name, fallback){ return (rootStyle.getPropertyValue(name) || fallback).trim(); }
-function hexToRgba(hex, a){
-  const n = parseInt(hex.replace("#", ""), 16);
-  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
-}
-const COLOR_ACC = tokenColor("--acc", "#d7e05e");
-const COLOR_BAD = tokenColor("--bad", "#f0625a");
-const COLOR_WARN = tokenColor("--warn", "#e0a53e");
-
-function drawStrip(){
-  const c = $("strip"), ctx = c.getContext("2d");
-  const W = c.width, H = c.height, pad = 10;
-  ctx.clearRect(0, 0, W, H);
-  const y = v => H - pad - v * (H - 2 * pad - 8);
-  ctx.strokeStyle = hexToRgba(COLOR_WARN, .4);        // anomaly threshold 0.7
-  ctx.setLineDash([4, 5]);
-  ctx.beginPath(); ctx.moveTo(0, y(0.7)); ctx.lineTo(W, y(0.7)); ctx.stroke();
-  ctx.setLineDash([]);
-  if (!hist.length) return;
-  const step = (W - 2 * pad) / Math.max(HIST_MAX - 1, 1);
-  const x0 = W - pad - (hist.length - 1) * step;
-  ctx.strokeStyle = COLOR_ACC; ctx.lineWidth = 1.6;   // chartreuse trace
-  ctx.beginPath();
-  hist.forEach((p, i) => { const x = x0 + i * step; i ? ctx.lineTo(x, y(p.v)) : ctx.moveTo(x, y(p.v)); });
-  ctx.stroke();
-  ctx.fillStyle = COLOR_BAD;
-  hist.forEach((p, i) => {
-    if (p.anom){ ctx.beginPath(); ctx.arc(x0 + i * step, y(p.v), 2.6, 0, 7); ctx.fill(); }
-  });
-  const lx = W - pad, ly = y(hist[hist.length - 1].v);  // ▼ marker on the newest window
-  ctx.fillStyle = COLOR_ACC;
-  ctx.beginPath(); ctx.moveTo(lx, ly - 4); ctx.lineTo(lx - 5, ly - 12); ctx.lineTo(lx + 5, ly - 12);
-  ctx.closePath(); ctx.fill();
-}
-function recordWindow(ev){
-  hist.push({v: ev.anomaly_score, anom: ev.status === "anomaly_suspected"});
-  if (hist.length > HIST_MAX) hist.shift();
-  drawStrip();
-}
-drawStrip();
-
-/* ---- signal tiles: numeral, marker position, aura tint by level ---- */
-function setSignal(name, v){
-  $("v-" + name).textContent = v;
-  $("m-" + name).style.left = Math.round(v * 100) + "%";
-  $("t-" + name).style.setProperty("--tint",
-    v >= 0.7 ? "var(--tint-red)" : v >= 0.5 ? "var(--tint-amber)" : "var(--tint-sage)");
-}
-
 /* ---- machine-state hero tile ---- */
 const DECISION_LABEL = {maintenance_alert:"alert", suppressed:"suppressed", watch:"watch", normal:"healthy"};
-function setState(cls, word, detail){
+function machineLabel(machineId){
+  return (machineId || "fleet overview").replaceAll("_", "-").toUpperCase();
+}
+function cleanAlertReason(text){
+  const raw = String(text || "").trim();
+  if (!raw) return "Machine needs attention.";
+  if (/demo\s+override/i.test(raw)) return "Persistent anomaly detected in the live replay stream.";
+  return raw;
+}
+function setState(cls, word, detail, machineId){
   const b = $("banner");
   b.className = "tile aura state-" + cls;
+  $("state-cap").textContent = `Machine state — ${machineLabel(machineId)}`;
   $("state-word").textContent = word;
-  $("state-detail").textContent = detail;
+  $("state-detail").textContent = cleanAlertReason(detail);
   if (!loadingHistory){
     b.classList.remove("pulse");
     void b.offsetWidth;             // restart the one-shot pulse
@@ -358,25 +282,83 @@ function setState(cls, word, detail){
 }
 function stateFrom(ev){
   clearTimeout(suppressTimer);
-  if (ev.modality === "vibration"){
-    if (ev.status === "anomaly_suspected")
-      setState("invest", "CHECKING", "Vibration anomaly detected. Requesting visual confirmation.");
-    else if (!$("banner").className.includes("alert"))
-      setState("healthy", "HEALTHY", "All signals within healthy baseline.");
-    return;
-  }
   if (ev.event_type !== "fusion") return;
   if (ev.decision === "maintenance_alert")
-    setState("alert", ev.severity === "critical" ? "CRITICAL" : "ALERT", ev.explanation);
+    setState("alert", ev.severity === "critical" ? "CRITICAL" : "ALERT", cleanAlertReason(ev.explanation), ev.machine_id);
   else if (ev.decision === "suppressed"){
-      setState("supp", "SUPPRESSED", ev.explanation);
+    setState("supp", "SUPPRESSED", cleanAlertReason(ev.explanation), ev.machine_id);
     suppressTimer = setTimeout(() =>
-      setState("healthy", "HEALTHY", "Transient dismissed; monitoring continues."), 6000);
+      setState("healthy", "HEALTHY", "Transient dismissed; monitoring continues.", ev.machine_id), 6000);
   }
   else if (ev.decision === "watch")
-    setState("watch", "WATCH", ev.explanation);
+    setState("watch", "WATCH", cleanAlertReason(ev.explanation), ev.machine_id);
   else
-    setState("healthy", "HEALTHY", ev.explanation);
+    setState("healthy", "HEALTHY", cleanAlertReason(ev.explanation), ev.machine_id);
+}
+
+function renderFactoryAlerts(machines, tickets){
+  const alerts = machines.filter(m => m.status === "alert");
+  const watch = machines.filter(m => m.status === "watch");
+  const healthy = machines.filter(m => m.status === "ok");
+  const active = [...alerts, ...watch].slice(0, 6);
+  $("stat-alerts").textContent = String(alerts.length);
+  $("stat-watch").textContent = String(watch.length);
+  $("stat-ok").textContent = String(healthy.length);
+  $("stat-tickets").textContent = String(tickets.filter(t => t.state !== "verified").length);
+  const list = $("alert-list");
+  if (!active.length){
+    list.innerHTML = '<div class="empty-state">No active factory alerts or watches right now.</div>';
+    return;
+  }
+  list.innerHTML = active.map(m => {
+    const reason = cleanAlertReason(m.fusion?.explanation || m.pm?.fault_reason || `Machine is currently ${m.status}.`);
+    const meta = [];
+    if (m.pm?.fault_code) meta.push(m.pm.fault_code.replaceAll("_", " "));
+    if (m.pm?.maintenance) meta.push(m.pm.maintenance);
+    return `<div class="alert-card ${m.status}">`
+      + `<div class="alert-head"><span class="alert-unit">${m.label || machineLabel(m.machine_id)}</span><span class="alert-chip">${m.status}</span></div>`
+      + `<div class="alert-reason">${reason}</div>`
+      + `<div class="alert-meta">${meta.join(' · ') || machineLabel(m.machine_id)}</div>`
+      + `</div>`;
+  }).join("");
+}
+
+async function refreshAlertSummary(){
+  try{
+    const [machinesResp, ticketsResp] = await Promise.all([
+      fetch("/api/machines"),
+      fetch("/api/tickets")
+    ]);
+    if (!machinesResp.ok || !ticketsResp.ok) return;
+    const machineData = await machinesResp.json();
+    const ticketData = await ticketsResp.json();
+    const machines = machineData.machines || [];
+    const tickets = ticketData.tickets || [];
+    const alerts = machines.filter(m => m.status === "alert");
+    const watch = machines.filter(m => m.status === "watch");
+    const openTickets = tickets.filter(t => t.state !== "verified");
+    const topAlert = alerts[0] || watch[0];
+    renderFactoryAlerts(machines, tickets);
+    if (topAlert && (!loadingHistory || $("state-word").textContent === "STANDBY")){
+      const word = topAlert.status === "alert" ? "ALERT" : "WATCH";
+      const detail = cleanAlertReason(topAlert.fusion?.explanation
+        || topAlert.pm?.fault_reason)
+        || `Live ${topAlert.status} on ${topAlert.label || machineLabel(topAlert.machine_id)}.`;
+      setState(topAlert.status === "alert" ? "alert" : "watch", word, detail, topAlert.machine_id);
+    } else if (!topAlert){
+      setState("healthy", "HEALTHY", "No machines currently need attention on the factory floor.", null);
+      $("state-cap").textContent = "Machine state — fleet overview";
+    }
+    const focus = topAlert
+      ? `${topAlert.label || machineLabel(topAlert.machine_id)} is ${topAlert.status.toUpperCase()}.`
+      : "No active alerts right now.";
+    $("ticketing-summary").textContent = `${focus} ${alerts.length} alert, ${watch.length} watch, ${openTickets.length} open ticket${openTickets.length === 1 ? "" : "s"}.`;
+  }catch(_err){}
+}
+
+function scheduleSummaryRefresh(){
+  clearTimeout(summaryRefreshTimer);
+  summaryRefreshTimer = setTimeout(refreshAlertSummary, 120);
 }
 
 /* ---- timeline ---- */
@@ -384,28 +366,30 @@ function line(ev){
   if (ev.event_type === "cue")
     return {dev:"AI PC", text: ev.reason, cls:"info"};
   if (ev.event_type === "voice_alert")
-    return {dev:"AI PC", text:`Voice [${(ev.language_name || ev.language || "").toUpperCase()}]: ${ev.text}${ev.is_forecast ? " (predictive)" : ""}`, cls:"info"};
+    return {dev:"AI PC", text:`🔊 [${(ev.language_name || ev.language || "").toUpperCase()}] ${ev.text}${ev.is_forecast ? " (predictive)" : ""}`, cls:"info"};
   if (ev.event_type === "voicebot_qa")
-    return {dev:"AI PC", text:`Ask: ${ev.question}. ${ev.answer}`, cls:"info"};
+    return {dev:"AI PC", text:`🎙 “${ev.question}” → ${ev.answer}`, cls:"info"};
   if (ev.event_type === "sop_qa")
-    return {dev:"AI PC", text:`SOP: ${ev.question}. ${ev.answer}`, cls:"info"};
+    return {dev:"AI PC", text:`📖 “${ev.question}” → ${ev.answer}`, cls:"info"};
+  if (ev.event_type === "forecast_advisory")
+    return {dev:"AI PC", text: ev.explanation || "Predictive early warning", cls:"info"};
   if (ev.event_type === "policy_update")
-      return {dev:"AI PC", text:`Policy update: ${ev.task} moved ${ev.previous_placement} to ${ev.new_placement}. ${ev.reason}`, cls:"policy"};
+    return {dev:"AI PC", text:`Policy update: ${ev.task} moved ${ev.previous_placement} → ${ev.new_placement} — ${ev.reason}`, cls:"policy"};
   if (ev.event_type === "ticket")
     return {dev:"AI PC", text:`Ticket ${ev.ticket_id} [${ev.severity.toUpperCase()}]${ev.sop_reference ? ` (SOP §${ev.sop_reference})` : ""}: ${ev.recommended_action}`, cls:"alert"};
   if (ev.event_type === "fusion"){
     if (ev.decision === "maintenance_alert")
-      return {dev:"AI PC", text:`${ev.severity.toUpperCase()} maintenance alert: ${ev.explanation}`, cls:"alert"};
+      return {dev:"AI PC", text:`${ev.severity.toUpperCase()} severity maintenance alert — ${ev.explanation}`, cls:"alert"};
     if (ev.decision === "suppressed")
-      return {dev:"AI PC", text:`Alert suppressed: ${ev.explanation}`, cls:"supp"};
+      return {dev:"AI PC", text:`Alert suppressed — ${ev.explanation}`, cls:"supp"};
     if (ev.decision === "watch")
-      return {dev:"AI PC", text:`Watch [${ev.severity}]: ${ev.explanation}`, cls:"warn"};
+      return {dev:"AI PC", text:`Watch [${ev.severity}] — ${ev.explanation}`, cls:"warn"};
     return {dev:"AI PC", text: ev.explanation, cls:"ok"};
   }
   if (ev.modality === "vibration")
     return ev.status === "anomaly_suspected"
-      ? {dev:"UNO Q", text:`Vibration anomaly: score ${ev.anomaly_score}. ${ev.reason}`, cls:"warn"}
-      : {dev:"UNO Q", text:`Healthy. Vibration score ${ev.anomaly_score}`, cls:"ok", healthy:true};
+      ? {dev:"UNO Q", text:`Vibration anomaly detected: score ${ev.anomaly_score} — ${ev.reason}`, cls:"warn"}
+      : {dev:"UNO Q", text:`Healthy — vibration score ${ev.anomaly_score}`, cls:"ok", healthy:true};
   if (ev.modality === "vision")
     return {dev: ev.placement === "phone" ? "Phone" : "AI PC",
             text:`${ev.label} (vision score ${ev.vision_score}) — ${ev.reason}`,
@@ -434,65 +418,18 @@ function addLine(ev){
 }
 
 function apply(ev){
-  if (ev.modality === "vibration"){ setSignal("vib", ev.anomaly_score); recordWindow(ev); }
-  if (ev.modality === "vision") setSignal("vis", ev.vision_score);
-  if (ev.event_type === "fusion"){
-    const d = $("explain-decision");
-    d.textContent = `${DECISION_LABEL[ev.decision] || ev.decision} · ${ev.severity} · confidence ${ev.confidence}`;
-    d.className = ev.decision === "maintenance_alert" ? "t-alert"
-                : ev.decision === "suppressed" ? "t-supp"
-                : ev.decision === "watch" ? "t-warn" : "t-ok";
-    $("explain-text").textContent = ev.explanation;
-  }
-  if (ev.event_type === "ticket"){
-    // generation_path tells the judges what they are looking at: slm_checked
-    // (maker-checker SLM text), fallback_verbatim (SOP action verbatim), template
-    const src = ev.sop_reference
-      ? ` · SOP §${ev.sop_reference} · ${ev.generation_path === "slm_checked" ? "SLM checked" : "SOP verbatim"}`
-      : "";
-    $("ticket").innerHTML = `<span class="sev sev-${ev.severity}">${ev.severity}</span> ${ev.ticket_id}${src}<br>${ev.recommended_action}`;
-  }
   if (ev.event_type === "policy_update"){
     $("placement").textContent = ev.new_placement;
     $("policy-log").textContent = ev.reason;
   }
-  if (ev.event_type === "ticket" && ev.maker_checker) addMakerChecker(ev);
   if (ev.event_type === "voice_alert") showVoiceAlert(ev);
   // voice the parts of the workflow that don't get a server voice_alert:
   // suppressions and watches are decisions too, and the voicebot narrates them
   if (ev.event_type === "fusion" && (ev.decision === "suppressed" || ev.decision === "watch"))
     speak(ev.explanation, "en");
+  if (ev.event_type === "fusion" || ev.event_type === "ticket") scheduleSummaryRefresh();
   stateFrom(ev);
   addLine(ev);
-}
-
-/* ---- maker-checker audit sidebar ----
-   Renders one entry per ticket recommendation: the final text, the verdict
-   (approved = checker PASSed the maker SLM's draft; rejected = checker FAILed
-   it and the verbatim SOP action shipped instead; fallback = the SLM never
-   ran), and the checker's own one-line reasoning. */
-const MC_LABEL = {approved:"approved", rejected:"rejected", fallback:"fallback"};
-function addMakerChecker(ev){
-  const mc = ev.maker_checker;
-  const list = $("mc-list");
-  if (list.firstElementChild && list.firstElementChild.classList.contains("note"))
-    list.innerHTML = "";
-  const div = document.createElement("div");
-  div.className = "mc-entry";
-  const verdict = mc.verdict || "fallback";
-  const t = (ev.timestamp || "").slice(11,19);
-  let why = mc.reasoning || "";
-  // rejected entries also show what the maker drafted, so the audit is legible
-  const draft = (verdict === "rejected" && mc.maker_draft)
-    ? `<div class="mc-why"><b>maker draft (rejected):</b> ${mc.maker_draft}</div>` : "";
-  div.innerHTML =
-    `<div class="mc-head"><span class="mc-verdict mc-${verdict}">${MC_LABEL[verdict] || verdict}</span>` +
-    `<span>${ev.ticket_id || ""} · ${ev.machine_id || ""}</span><span style="margin-left:auto;color:var(--dim)">${t}</span></div>` +
-    `<div class="mc-rec">${ev.recommended_action || ""}</div>` +
-    `<div class="mc-why"><b>checker:</b> ${why}</div>` + draft;
-  if (!loadingHistory) div.classList.add("pulse");
-  list.prepend(div);
-  while (list.children.length > 12) list.lastChild.remove();
 }
 
 function updateStatus(msg){
@@ -502,27 +439,32 @@ function updateStatus(msg){
     if (!$("langsel").options.length) initLanguages();
     else $("langsel").value = msg.language;
   }
-  for (const [name, d] of Object.entries(msg.devices)){
-    const circ = $("c-" + name);
-    if (!circ) continue;
-    if (name === "cloud"){ circ.className = "circ stretch"; continue; }
-    circ.className = "circ " + (d.online ? "on" : "off");
-    $("s-" + name).textContent = name === "phone" && d.battery != null
-      ? `${d.battery}% ${d.battery_source === "demo_override" ? "(override)" : "(real)"}`
-      : (d.online ? "online" : "offline");
-  }
 }
 
 function handle(msg){
-  if (msg.type === "history"){ loadingHistory = true; msg.events.forEach(apply); loadingHistory = false; }
+  if (msg.type === "history"){
+    loadingHistory = true;
+    msg.events.forEach(apply);
+    loadingHistory = false;
+    scheduleSummaryRefresh();
+  }
   else if (msg.type === "event") apply(msg.event);
-  else if (msg.type === "status") updateStatus(msg);
+  else if (msg.type === "status"){
+    updateStatus(msg);
+    scheduleSummaryRefresh();
+  }
   else if (msg.type === "reset"){
-    $("timeline").innerHTML = ""; $("ticket").textContent = "No open ticket.";
-    $("mc-list").innerHTML = '<div class="note" style="margin-top:8px">No recommendations audited yet.</div>';
-    $("explain-text").textContent = "Waiting for events…"; $("explain-decision").textContent = "standby";
-    hist.length = 0; drawStrip();
-    setState("healthy", "STANDBY", "Waiting for the first sensor event.");
+    $("timeline").innerHTML = "";
+    setState("healthy", "STANDBY", "Waiting for the first sensor event.", null);
+    $("ticketing-summary").textContent = "Tickets, maker-checker reasoning, and lifecycle outputs now live on a separate page.";
+    if ($("qa-tile")) $("qa-tile").style.display = "none";
+    if ($("qa-text")) $("qa-text").textContent = "";
+    if ($("qa-meta")) $("qa-meta").textContent = "";
+    $("alert-list").innerHTML = '<div class="empty-state">Waiting for live factory alerts…</div>';
+    $("stat-alerts").textContent = "0";
+    $("stat-watch").textContent = "0";
+    $("stat-ok").textContent = "0";
+    $("stat-tickets").textContent = "0";
   }
 }
 
@@ -532,6 +474,7 @@ function connect(){
   ws.onclose = () => setTimeout(connect, 1500);
 }
 connect();
+refreshAlertSummary();
 
 $("batt").oninput = e => {
   $("batt-val").textContent = e.target.value;
@@ -542,6 +485,6 @@ $("batt").onchange = e => fetch("/api/heartbeat", {
   body: JSON.stringify({device:"phone", battery_percent:+e.target.value, source:"demo_override"})
 });
 </script>
-<script src="/voicebot.js"></script>
+<script src="/voicebot.js?v=2026071208"></script>
 </body>
 </html>

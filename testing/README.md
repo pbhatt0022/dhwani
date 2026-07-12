@@ -213,6 +213,7 @@ python pm_lstm.py                   # LSTM prognosis training + PM eval
 python dhwani_pm.py <any_fan.csv>   # deployable per-fan analyzer
 ```
 
-Note: the benchmark scripts are archived as the exact code that produced the
-shipped numbers. If you rerun them on a new machine, adjust the `DATA_DIR`/`OUT_DIR`
-constants at the top of each script to local paths.
+Note: the benchmark scripts keep their original absolute cache paths
+(`/home/claude/...`) from the run that produced `results/` — adjust the
+`DATA_DIR`/`OUT_DIR` constants at the top of each script to run elsewhere.
+They are archived here as the exact code that produced the shipped numbers.

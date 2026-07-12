@@ -2,9 +2,10 @@
 
 The vibration node does spectral features (FFT, entropy) because vibration is a
 fast waveform. Heat/sound/power are slow scalar streams, so the right features
-are deliberately boring: rolling mean and rolling std per channel, plus slope
-(is it trending up within the window?) and range. They stay human-readable so
-the fusion explanation can name the offending channel.
+are the ones the AC-fleet forecaster leaned on: rolling mean and rolling std per
+channel, plus slope (is it trending up within the window?) and range. These are
+exactly what a Random Forest can separate 'healthy' from 'drifting' on, and they
+stay human-readable so the fusion explanation can name the offending channel.
 """
 import numpy as np
 

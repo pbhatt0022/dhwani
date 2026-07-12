@@ -1,0 +1,201 @@
+fan_id,fname,region,fan_label,fault_type,difficulty,fan_pred_label,faulted_channels,rate_power_w,rate_accel_rms_g,rate_temp_c,rate_sound_dba
+0,fan_000_chennai_coastal.csv,chennai_coastal,healthy,none,-,anomalous,sound_dba,0.006601037851037851,0.002403846153846154,0.029151404151404152,0.006105006105006105
+1,fan_001_delhi_continental.csv,delhi_continental,healthy,none,-,anomalous,accel_rms_g,0.00022893772893772894,0.012591575091575092,0.02667124542124542,0.0014117826617826618
+2,fan_002_bengaluru_plateau.csv,bengaluru_plateau,healthy,none,-,healthy,-,0.005074786324786325,0.002938034188034188,0.030257936507936508,0.001678876678876679
+3,fan_003_mumbai_humid.csv,mumbai_humid,healthy,none,-,healthy,-,0.0017551892551892552,0.0023275335775335775,0.030982905982905984,0.000992063492063492
+4,fan_004_reykjavik_cold.csv,reykjavik_cold,healthy,none,-,healthy,-,0.004731379731379731,0.002251221001221001,0.03464590964590965,0.0023275335775335775
+5,fan_005_phoenix_arid.csv,phoenix_arid,healthy,none,-,healthy,-,0.0032432844932844935,0.005418192918192918,0.017551892551892552,0.001717032967032967
+6,fan_006_singapore_tropical.csv,singapore_tropical,healthy,none,-,healthy,-,0.00641025641025641,0.002976190476190476,0.04452838827838828,0.001945970695970696
+7,fan_007_moscow_winter.csv,moscow_winter,healthy,none,-,healthy,-,0.0025183150183150185,0.001488095238095238,0.016330891330891332,0.0008394383394383395
+8,fan_008_chennai_coastal.csv,chennai_coastal,anomalous,electrical_fault (erratic power variance + drift),EASY-MEDIUM,anomalous,"power_w,sound_dba",0.127251221001221,0.001678876678876679,0.025183150183150184,0.13026556776556777
+9,fan_009_delhi_continental.csv,delhi_continental,healthy,none,-,healthy,-,0.004273504273504274,0.0025564713064713065,0.025869963369963368,0.0014117826617826618
+10,fan_010_bengaluru_plateau.csv,bengaluru_plateau,healthy,none,-,anomalous,power_w,0.011561355311355312,0.006677350427350427,0.04323107448107448,0.0032432844932844935
+11,fan_011_mumbai_humid.csv,mumbai_humid,anomalous,"efficiency_loss (whole-week slow power creep, single-factor)",VERY HARD,anomalous,power_w,0.10950854700854701,0.0019078144078144078,0.03945360195360195,0.0008394383394383395
+12,fan_012_reykjavik_cold.csv,reykjavik_cold,anomalous,electrical_fault (erratic power variance + drift),EASY-MEDIUM,anomalous,"power_w,sound_dba",0.05711996336996337,0.006066849816849817,0.05074786324786325,0.05196886446886447
+13,fan_013_phoenix_arid.csv,phoenix_arid,healthy,none,-,healthy,-,0.003701159951159951,0.003701159951159951,0.01469017094017094,0.0035866910866910865
+14,fan_014_singapore_tropical.csv,singapore_tropical,anomalous,overheat_cooling_fault (temp decouples from load),MEDIUM,anomalous,"power_w,temp_c",0.053609584859584856,0.004082722832722833,0.1568986568986569,0.003205128205128205
+15,fan_015_moscow_winter.csv,moscow_winter,anomalous,cascading_fault (imbalance -> bearing -> thermal),MEDIUM-HARD,anomalous,"power_w,accel_rms_g,sound_dba",0.040483821733821736,0.09340659340659341,0.04097985347985348,0.08318070818070818
+16,fan_016_chennai_coastal.csv,chennai_coastal,healthy,none,-,healthy,-,0.005647130647130647,0.0012591575091575092,0.045787545787545784,0.0011446886446886447
+17,fan_017_delhi_continental.csv,delhi_continental,healthy,none,-,healthy,-,0.0014117826617826618,0.004044566544566545,0.031021062271062272,0.0016025641025641025
+18,fan_018_bengaluru_plateau.csv,bengaluru_plateau,healthy,none,-,healthy,-,0.0030525030525030525,0.003434065934065934,0.036401098901098904,0.0037393162393162395
+19,fan_019_mumbai_humid.csv,mumbai_humid,healthy,none,-,healthy,-,0.00827991452991453,0.002251221001221001,0.025526556776556776,0.003166971916971917
+20,fan_020_reykjavik_cold.csv,reykjavik_cold,anomalous,"bearing_wear (gradual, correlated 4-factor creep)",HARD,anomalous,"power_w,accel_rms_g,sound_dba",0.12202380952380952,0.1224053724053724,0.028579059829059828,0.1095467032967033
+21,fan_021_phoenix_arid.csv,phoenix_arid,healthy,none,-,healthy,-,0.003205128205128205,0.005036630036630037,0.03315781440781441,0.002976190476190476
+22,fan_022_singapore_tropical.csv,singapore_tropical,healthy,none,-,anomalous,power_w,0.00972985347985348,0.003701159951159951,0.04136141636141636,0.000992063492063492
+23,fan_023_moscow_winter.csv,moscow_winter,healthy,none,-,anomalous,temp_c,0.0027854090354090355,0.005723443223443223,0.08356227106227106,0.000992063492063492
+24,fan_024_chennai_coastal.csv,chennai_coastal,healthy,none,-,healthy,-,0.00641025641025641,0.004006410256410256,0.0383470695970696,0.002632783882783883
+25,fan_025_delhi_continental.csv,delhi_continental,healthy,none,-,healthy,-,0.0028617216117216115,0.001945970695970696,0.020642551892551892,0.001488095238095238
+26,fan_026_bengaluru_plateau.csv,bengaluru_plateau,healthy,none,-,healthy,-,0.008432539682539682,0.005494505494505495,0.05105311355311355,0.0020985958485958485
+27,fan_027_mumbai_humid.csv,mumbai_humid,healthy,none,-,healthy,-,0.0025564713064713065,0.006601037851037851,0.04002594627594627,0.0038156288156288155
+28,fan_028_reykjavik_cold.csv,reykjavik_cold,healthy,none,-,anomalous,sound_dba,0.007745726495726496,0.0006868131868131869,0.033234126984126984,0.005723443223443223
+29,fan_029_phoenix_arid.csv,phoenix_arid,anomalous,intermittent_stall (sparse short multi-factor dropouts),HARD,anomalous,power_w,0.012324481074481074,0.004502442002442002,0.02293192918192918,0.004082722832722833
+30,fan_030_singapore_tropical.csv,singapore_tropical,anomalous,"efficiency_loss (whole-week slow power creep, single-factor)",VERY HARD,anomalous,power_w,0.1394993894993895,0.0025564713064713065,0.04563492063492063,0.002213064713064713
+31,fan_031_moscow_winter.csv,moscow_winter,healthy,none,-,healthy,-,0.00476953601953602,0.0018696581196581197,0.03258547008547009,0.0033195970695970695
+32,fan_032_chennai_coastal.csv,chennai_coastal,healthy,none,-,healthy,-,0.005227411477411477,0.002442002442002442,0.04223901098901099,0.0014117826617826618
+33,fan_033_delhi_continental.csv,delhi_continental,healthy,none,-,healthy,-,0.004884004884004884,0.002976190476190476,0.01842948717948718,0.0009539072039072039
+34,fan_034_bengaluru_plateau.csv,bengaluru_plateau,healthy,none,-,healthy,-,0.006486568986568987,0.007211538461538462,0.04063644688644689,0.00434981684981685
+35,fan_035_mumbai_humid.csv,mumbai_humid,healthy,none,-,healthy,-,0.0057997557997558,0.004426129426129426,0.03163156288156288,0.001984126984126984
+36,fan_036_reykjavik_cold.csv,reykjavik_cold,healthy,none,-,healthy,-,0.002938034188034188,0.00144993894993895,0.029113247863247864,0.00022893772893772894
+37,fan_037_phoenix_arid.csv,phoenix_arid,anomalous,"rotor_imbalance (step change, vib+sound dominant)",MEDIUM,anomalous,"power_w,accel_rms_g,sound_dba",0.05731074481074481,0.05914224664224664,0.020375457875457876,0.054906898656898656
+38,fan_038_singapore_tropical.csv,singapore_tropical,healthy,none,-,healthy,-,0.004311660561660562,0.0012973137973137973,0.033806471306471304,0.0018696581196581197
+39,fan_039_moscow_winter.csv,moscow_winter,anomalous,"efficiency_loss (whole-week slow power creep, single-factor)",VERY HARD,anomalous,power_w,0.09130799755799755,0.006448412698412698,0.06379731379731379,0.004655067155067155
+40,fan_040_chennai_coastal.csv,chennai_coastal,healthy,none,-,healthy,-,0.0030143467643467645,0.0028235653235653235,0.03456959706959707,0.002136752136752137
+41,fan_041_delhi_continental.csv,delhi_continental,healthy,none,-,healthy,-,0.0035866910866910865,0.00144993894993895,0.022664835164835164,0.003395909645909646
+42,fan_042_bengaluru_plateau.csv,bengaluru_plateau,healthy,none,-,healthy,-,0.00434981684981685,0.001717032967032967,0.024458180708180708,0.003968253968253968
+43,fan_043_mumbai_humid.csv,mumbai_humid,healthy,none,-,healthy,-,0.0012591575091575092,0.0017551892551892552,0.036172161172161175,0.003166971916971917
+44,fan_044_reykjavik_cold.csv,reykjavik_cold,healthy,none,-,healthy,-,0.002632783882783883,0.004006410256410256,0.051587301587301584,0.0010683760683760685
+45,fan_045_phoenix_arid.csv,phoenix_arid,healthy,none,-,healthy,-,0.007478632478632479,0.008318070818070818,0.019764957264957264,0.0017551892551892552
+46,fan_046_singapore_tropical.csv,singapore_tropical,healthy,none,-,anomalous,sound_dba,0.007745726495726496,0.005036630036630037,0.04548229548229548,0.006562881562881563
+47,fan_047_moscow_winter.csv,moscow_winter,healthy,none,-,healthy,-,0.0016025641025641025,0.002442002442002442,0.042010073260073263,0.001488095238095238
+48,fan_048_chennai_coastal.csv,chennai_coastal,healthy,none,-,healthy,-,0.003357753357753358,0.005341880341880342,0.03231837606837607,0.0014117826617826618
+49,fan_049_delhi_continental.csv,delhi_continental,anomalous,"bearing_wear (gradual, correlated 4-factor creep)",HARD,anomalous,"power_w,accel_rms_g,sound_dba",0.02938034188034188,0.13034188034188035,0.030486874236874236,0.10626526251526251
+50,fan_050_bengaluru_plateau.csv,bengaluru_plateau,healthy,none,-,healthy,-,0.007326007326007326,0.003434065934065934,0.018353174603174604,0.002976190476190476
+51,fan_051_mumbai_humid.csv,mumbai_humid,healthy,none,-,healthy,-,0.005036630036630037,0.0009539072039072039,0.03670634920634921,0.0011065323565323565
+52,fan_052_reykjavik_cold.csv,reykjavik_cold,healthy,none,-,healthy,-,0.005914224664224664,0.005112942612942613,0.045787545787545784,0.004578754578754579
+53,fan_053_phoenix_arid.csv,phoenix_arid,healthy,none,-,healthy,-,0.008775946275946276,0.005227411477411477,0.017017704517704516,0.0017933455433455433
+54,fan_054_singapore_tropical.csv,singapore_tropical,healthy,none,-,healthy,-,0.005608974358974359,0.005341880341880342,0.04964133089133089,0.0002670940170940171
+55,fan_055_moscow_winter.csv,moscow_winter,healthy,none,-,healthy,-,0.000992063492063492,0.006677350427350427,0.06173687423687424,0.0007631257631257631
+56,fan_056_chennai_coastal.csv,chennai_coastal,healthy,none,-,healthy,-,0.004807692307692308,0.005532661782661783,0.047084859584859584,0.004807692307692308
+57,fan_057_delhi_continental.csv,delhi_continental,healthy,none,-,healthy,-,0.0013736263736263737,0.0019078144078144078,0.044223137973137976,0.0008012820512820513
+58,fan_058_bengaluru_plateau.csv,bengaluru_plateau,healthy,none,-,healthy,-,0.005876068376068376,0.0086996336996337,0.045024420024420024,0.004273504273504274
+59,fan_059_mumbai_humid.csv,mumbai_humid,healthy,none,-,healthy,-,0.006028693528693529,0.0013736263736263737,0.03498931623931624,0.0019078144078144078
+60,fan_060_reykjavik_cold.csv,reykjavik_cold,anomalous,sensor_drift_temp (sudden calibration step + ramp),-,anomalous,temp_c,0.008775946275946276,0.003395909645909646,0.11607142857142858,0.0015262515262515263
+61,fan_061_phoenix_arid.csv,phoenix_arid,healthy,none,-,healthy,-,0.007326007326007326,0.001221001221001221,0.05124389499389499,0.0020222832722832725
+62,fan_062_singapore_tropical.csv,singapore_tropical,anomalous,"efficiency_loss (whole-week slow power creep, single-factor)",VERY HARD,anomalous,"power_w,sound_dba",0.1446886446886447,0.004044566544566545,0.06246184371184371,0.006333943833943834
+63,fan_063_moscow_winter.csv,moscow_winter,anomalous,electrical_fault (erratic power variance + drift),EASY-MEDIUM,anomalous,"power_w,sound_dba",0.08134920634920635,0.001717032967032967,0.047046703296703296,0.09569597069597069
+64,fan_064_chennai_coastal.csv,chennai_coastal,healthy,none,-,healthy,-,0.006944444444444444,0.0025946275946275945,0.04903083028083028,0.002251221001221001
+65,fan_065_delhi_continental.csv,delhi_continental,anomalous,"bearing_wear (gradual, correlated 4-factor creep)",HARD,anomalous,"power_w,accel_rms_g,sound_dba",0.06028693528693529,0.09935897435897435,0.017475579975579976,0.0934447496947497
+66,fan_066_bengaluru_plateau.csv,bengaluru_plateau,healthy,none,-,healthy,-,0.003968253968253968,0.000992063492063492,0.02300824175824176,0.004693223443223443
+67,fan_067_mumbai_humid.csv,mumbai_humid,anomalous,intermittent_stall (sparse short multi-factor dropouts),HARD,healthy,-,0.008966727716727716,0.005303724053724054,0.028426434676434676,0.0007631257631257631
+68,fan_068_reykjavik_cold.csv,reykjavik_cold,healthy,none,-,healthy,-,0.00538003663003663,0.0037774725274725275,0.04674145299145299,0.003472222222222222
+69,fan_069_phoenix_arid.csv,phoenix_arid,healthy,none,-,healthy,-,0.005265567765567766,0.004502442002442002,0.018315018315018316,0.0011446886446886447
+70,fan_070_singapore_tropical.csv,singapore_tropical,anomalous,belt_slip_load_dependent (only under high duty),HARD,anomalous,"power_w,accel_rms_g,sound_dba",0.1698336385836386,0.037164224664224664,0.04658882783882784,0.035447191697191696
+71,fan_071_moscow_winter.csv,moscow_winter,healthy,none,-,healthy,-,0.0009157509157509158,0.00476953601953602,0.042162698412698416,0.0005341880341880342
+72,fan_072_chennai_coastal.csv,chennai_coastal,anomalous,"bearing_wear (gradual, correlated 4-factor creep)",HARD,anomalous,"power_w,accel_rms_g,sound_dba",0.08581349206349206,0.14339133089133088,0.03388278388278388,0.12622100122100122
+73,fan_073_delhi_continental.csv,delhi_continental,healthy,none,-,anomalous,accel_rms_g,0.00248015873015873,0.010073260073260074,0.0322039072039072,0.001945970695970696
+74,fan_074_bengaluru_plateau.csv,bengaluru_plateau,healthy,none,-,healthy,-,0.0016407203907203907,0.0037774725274725275,0.025106837606837608,0.0016407203907203907
+75,fan_075_mumbai_humid.csv,mumbai_humid,anomalous,cascading_fault (imbalance -> bearing -> thermal),MEDIUM-HARD,anomalous,"power_w,accel_rms_g,sound_dba",0.046283577533577536,0.11710164835164835,0.04410866910866911,0.0963446275946276
+76,fan_076_reykjavik_cold.csv,reykjavik_cold,healthy,none,-,healthy,-,0.0032814407814407815,0.001984126984126984,0.04006410256410257,0.003205128205128205
+77,fan_077_phoenix_arid.csv,phoenix_arid,anomalous,electrical_fault (erratic power variance + drift),EASY-MEDIUM,anomalous,"power_w,sound_dba",0.05166361416361416,0.007669413919413919,0.02983821733821734,0.048763736263736264
+78,fan_078_singapore_tropical.csv,singapore_tropical,healthy,none,-,anomalous,temp_c,0.004731379731379731,0.0020985958485958485,0.07173382173382173,0.00393009768009768
+79,fan_079_moscow_winter.csv,moscow_winter,anomalous,belt_slip_load_dependent (only under high duty),HARD,anomalous,"power_w,accel_rms_g,sound_dba",0.05368589743589743,0.050824175824175824,0.04040750915750916,0.04731379731379731
+80,fan_080_chennai_coastal.csv,chennai_coastal,anomalous,electrical_fault (erratic power variance + drift),EASY-MEDIUM,anomalous,"power_w,sound_dba",0.07894536019536019,0.0010302197802197802,0.017704517704517704,0.09993131868131869
+81,fan_081_delhi_continental.csv,delhi_continental,healthy,none,-,anomalous,accel_rms_g,0.005647130647130647,0.014804639804639804,0.053991147741147744,0.0035103785103785105
+82,fan_082_bengaluru_plateau.csv,bengaluru_plateau,healthy,none,-,healthy,-,0.005647130647130647,0.0023656898656898655,0.032127594627594624,0.0010683760683760685
+83,fan_083_mumbai_humid.csv,mumbai_humid,anomalous,cascading_fault (imbalance -> bearing -> thermal),MEDIUM-HARD,anomalous,"power_w,accel_rms_g,sound_dba",0.04788614163614164,0.11553724053724054,0.02171092796092796,0.08848443223443224
+84,fan_084_reykjavik_cold.csv,reykjavik_cold,healthy,none,-,healthy,-,0.0028998778998779,0.005761599511599512,0.040865384615384616,0.003357753357753358
+85,fan_085_phoenix_arid.csv,phoenix_arid,healthy,none,-,healthy,-,0.005418192918192918,0.008012820512820512,0.010645604395604396,0.0018315018315018315
+86,fan_086_singapore_tropical.csv,singapore_tropical,healthy,none,-,healthy,-,0.002251221001221001,0.00434981684981685,0.039797008547008544,0.004044566544566545
+87,fan_087_moscow_winter.csv,moscow_winter,healthy,none,-,healthy,-,0.006639194139194139,0.002403846153846154,0.048191391941391944,0.0012973137973137973
+88,fan_088_chennai_coastal.csv,chennai_coastal,healthy,none,-,healthy,-,0.003891941391941392,0.005723443223443223,0.030753968253968252,0.001678876678876679
+89,fan_089_delhi_continental.csv,delhi_continental,healthy,none,-,healthy,-,0.0023275335775335775,0.0016407203907203907,0.015834859584859584,0.003434065934065934
+90,fan_090_bengaluru_plateau.csv,bengaluru_plateau,anomalous,"bearing_wear (gradual, correlated 4-factor creep)",HARD,anomalous,"power_w,accel_rms_g,sound_dba",0.12496184371184371,0.13545482295482295,0.023084554334554336,0.12828144078144077
+91,fan_091_mumbai_humid.csv,mumbai_humid,healthy,none,-,healthy,-,0.004235347985347985,0.001717032967032967,0.036744505494505496,0.0033195970695970695
+92,fan_092_reykjavik_cold.csv,reykjavik_cold,anomalous,electrical_fault (erratic power variance + drift),EASY-MEDIUM,anomalous,"power_w,sound_dba",0.08535561660561661,0.005303724053724054,0.03739316239316239,0.09367368742368742
+93,fan_093_phoenix_arid.csv,phoenix_arid,anomalous,"bearing_wear (gradual, correlated 4-factor creep)",HARD,anomalous,"power_w,accel_rms_g,sound_dba",0.08142551892551893,0.13995726495726496,0.03163156288156288,0.12282509157509157
+94,fan_094_singapore_tropical.csv,singapore_tropical,healthy,none,-,healthy,-,0.0019078144078144078,0.0011065323565323565,0.04635989010989011,0.004197191697191697
+95,fan_095_moscow_winter.csv,moscow_winter,healthy,none,-,healthy,-,0.0011446886446886447,0.004922161172161172,0.021672771672771672,0.0037774725274725275
+96,fan_096_chennai_coastal.csv,chennai_coastal,anomalous,"bearing_wear (gradual, correlated 4-factor creep)",HARD,anomalous,"power_w,accel_rms_g,sound_dba",0.08031898656898658,0.12187118437118437,0.04475732600732601,0.1166437728937729
+97,fan_097_delhi_continental.csv,delhi_continental,anomalous,sensor_drift_temp (sudden calibration step + ramp),-,anomalous,temp_c,0.0009539072039072039,0.006562881562881563,0.1269078144078144,0.0016407203907203907
+98,fan_098_bengaluru_plateau.csv,bengaluru_plateau,healthy,none,-,anomalous,power_w,0.010645604395604396,0.0037774725274725275,0.021214896214896216,0.00538003663003663
+99,fan_099_mumbai_humid.csv,mumbai_humid,healthy,none,-,healthy,-,0.003663003663003663,0.004464285714285714,0.047237484737484736,0.0008394383394383395
+100,fan_100_reykjavik_cold.csv,reykjavik_cold,healthy,none,-,anomalous,power_w,0.011027167277167278,0.0037393162393162395,0.016597985347985348,0.0011828449328449328
+101,fan_101_phoenix_arid.csv,phoenix_arid,healthy,none,-,healthy,-,0.0023275335775335775,0.0035103785103785105,0.027167277167277168,0.004502442002442002
+102,fan_102_singapore_tropical.csv,singapore_tropical,healthy,none,-,healthy,-,0.007974664224664224,0.006677350427350427,0.03426434676434677,0.0011828449328449328
+103,fan_103_moscow_winter.csv,moscow_winter,anomalous,sensor_drift_temp (sudden calibration step + ramp),-,anomalous,temp_c,0.0027854090354090355,0.00434981684981685,0.16216422466422467,0.0035103785103785105
+104,fan_104_chennai_coastal.csv,chennai_coastal,healthy,none,-,healthy,-,0.007287851037851038,0.008623321123321124,0.03460775335775336,0.002442002442002442
+105,fan_105_delhi_continental.csv,delhi_continental,healthy,none,-,healthy,-,0.00144993894993895,0.008356227106227106,0.016254578754578756,0.00144993894993895
+106,fan_106_bengaluru_plateau.csv,bengaluru_plateau,anomalous,cascading_fault (imbalance -> bearing -> thermal),MEDIUM-HARD,anomalous,"power_w,accel_rms_g,sound_dba",0.05299908424908425,0.127518315018315,0.039186507936507936,0.10519688644688645
+107,fan_107_mumbai_humid.csv,mumbai_humid,anomalous,cascading_fault (imbalance -> bearing -> thermal),MEDIUM-HARD,anomalous,"power_w,accel_rms_g,sound_dba",0.06097374847374847,0.1214514652014652,0.03521825396825397,0.10099969474969475
+108,fan_108_reykjavik_cold.csv,reykjavik_cold,healthy,none,-,healthy,-,0.006372100122100122,0.002670940170940171,0.035447191697191696,0.0011828449328449328
+109,fan_109_phoenix_arid.csv,phoenix_arid,anomalous,electrical_fault (erratic power variance + drift),EASY-MEDIUM,anomalous,"power_w,sound_dba",0.09073565323565323,0.004082722832722833,0.018849206349206348,0.13041819291819293
+110,fan_110_singapore_tropical.csv,singapore_tropical,healthy,none,-,anomalous,sound_dba,0.006028693528693529,0.0030906593406593405,0.055326617826617824,0.005761599511599512
+111,fan_111_moscow_winter.csv,moscow_winter,anomalous,"efficiency_loss (whole-week slow power creep, single-factor)",VERY HARD,anomalous,"power_w,temp_c",0.10668498168498168,0.002709096459096459,0.08470695970695971,0.0011065323565323565
+112,fan_112_chennai_coastal.csv,chennai_coastal,anomalous,intermittent_stall (sparse short multi-factor dropouts),HARD,healthy,-,0.0028617216117216115,0.0023275335775335775,0.061660561660561664,0.0037774725274725275
+113,fan_113_delhi_continental.csv,delhi_continental,anomalous,electrical_fault (erratic power variance + drift),EASY-MEDIUM,anomalous,"power_w,sound_dba",0.13427197802197802,0.001984126984126984,0.026976495726495728,0.1417124542124542
+114,fan_114_bengaluru_plateau.csv,bengaluru_plateau,healthy,none,-,anomalous,sound_dba,0.0015262515262515263,0.0020985958485958485,0.0322039072039072,0.006333943833943834
+115,fan_115_mumbai_humid.csv,mumbai_humid,healthy,none,-,healthy,-,0.000724969474969475,0.000724969474969475,0.027815934065934064,0.0018315018315018315
+116,fan_116_reykjavik_cold.csv,reykjavik_cold,healthy,none,-,healthy,-,0.006143162393162393,0.005189255189255189,0.061126373626373624,0.004540598290598291
+117,fan_117_phoenix_arid.csv,phoenix_arid,anomalous,"rotor_imbalance (step change, vib+sound dominant)",MEDIUM,anomalous,"power_w,accel_rms_g,sound_dba",0.11286630036630037,0.11900946275946275,0.02751068376068376,0.11431623931623931
+118,fan_118_singapore_tropical.csv,singapore_tropical,healthy,none,-,healthy,-,0.004845848595848596,0.0037393162393162395,0.05536477411477411,0.0016407203907203907
+119,fan_119_moscow_winter.csv,moscow_winter,healthy,none,-,healthy,-,0.004159035409035409,0.0025183150183150185,0.016712454212454212,0.0033195970695970695
+120,fan_120_chennai_coastal.csv,chennai_coastal,healthy,none,-,healthy,-,0.00248015873015873,0.0025564713064713065,0.02274114774114774,0.0011065323565323565
+121,fan_121_delhi_continental.csv,delhi_continental,healthy,none,-,healthy,-,0.003701159951159951,0.004006410256410256,0.031898656898656896,0.0016025641025641025
+122,fan_122_bengaluru_plateau.csv,bengaluru_plateau,anomalous,"efficiency_loss (whole-week slow power creep, single-factor)",VERY HARD,anomalous,power_w,0.13255494505494506,0.0013354700854700855,0.039415445665445664,0.0012591575091575092
+123,fan_123_mumbai_humid.csv,mumbai_humid,healthy,none,-,healthy,-,0.003472222222222222,0.0027472527472527475,0.03197496947496947,0.0018315018315018315
+124,fan_124_reykjavik_cold.csv,reykjavik_cold,healthy,none,-,healthy,-,0.006715506715506716,0.0028235653235653235,0.036401098901098904,0.0022893772893772895
+125,fan_125_phoenix_arid.csv,phoenix_arid,anomalous,overheat_cooling_fault (temp decouples from load),MEDIUM,anomalous,"power_w,temp_c",0.034684065934065936,0.0037774725274725275,0.10687576312576312,0.0030525030525030525
+126,fan_126_singapore_tropical.csv,singapore_tropical,healthy,none,-,healthy,-,0.0018696581196581197,0.00496031746031746,0.036019536019536016,0.0015644078144078145
+127,fan_127_moscow_winter.csv,moscow_winter,healthy,none,-,anomalous,accel_rms_g,0.001717032967032967,0.010187728937728938,0.030372405372405372,0.0013354700854700855
+128,fan_128_chennai_coastal.csv,chennai_coastal,anomalous,"bearing_wear (gradual, correlated 4-factor creep)",HARD,anomalous,"power_w,accel_rms_g,sound_dba",0.06318681318681318,0.12763278388278387,0.038270757020757024,0.1275564713064713
+129,fan_129_delhi_continental.csv,delhi_continental,healthy,none,-,healthy,-,0.002403846153846154,0.004426129426129426,0.0035866910866910865,0.0005341880341880342
+130,fan_130_bengaluru_plateau.csv,bengaluru_plateau,healthy,none,-,healthy,-,0.001221001221001221,0.0020604395604395605,0.03388278388278388,0.0016025641025641025
+131,fan_131_mumbai_humid.csv,mumbai_humid,healthy,none,-,healthy,-,0.0016025641025641025,0.005761599511599512,0.051358363858363856,0.0008012820512820513
+132,fan_132_reykjavik_cold.csv,reykjavik_cold,healthy,none,-,healthy,-,0.003891941391941392,0.005723443223443223,0.05761599511599511,0.0017551892551892552
+133,fan_133_phoenix_arid.csv,phoenix_arid,anomalous,belt_slip_load_dependent (only under high duty),HARD,anomalous,"power_w,accel_rms_g,sound_dba",0.18925518925518925,0.06757478632478632,0.021176739926739928,0.0686431623931624
+134,fan_134_singapore_tropical.csv,singapore_tropical,healthy,none,-,healthy,-,0.003472222222222222,0.002632783882783883,0.010454822954822954,0.001221001221001221
+135,fan_135_moscow_winter.csv,moscow_winter,healthy,none,-,healthy,-,0.0037774725274725275,0.005265567765567766,0.06059218559218559,0.0020222832722832725
+136,fan_136_chennai_coastal.csv,chennai_coastal,anomalous,electrical_fault (erratic power variance + drift),EASY-MEDIUM,anomalous,"power_w,sound_dba",0.06791819291819291,0.0018315018315018315,0.04681776556776557,0.06643009768009768
+137,fan_137_delhi_continental.csv,delhi_continental,anomalous,"rotor_imbalance (step change, vib+sound dominant)",MEDIUM,anomalous,"power_w,accel_rms_g,sound_dba",0.06746031746031746,0.10000763125763126,0.032661782661782664,0.09977869352869354
+138,fan_138_bengaluru_plateau.csv,bengaluru_plateau,anomalous,sensor_drift_temp (sudden calibration step + ramp),-,anomalous,temp_c,0.006906288156288156,0.003357753357753358,0.1714362026862027,0.0038156288156288155
+139,fan_139_mumbai_humid.csv,mumbai_humid,healthy,none,-,healthy,-,0.0028998778998779,0.0018315018315018315,0.028807997557997556,0.0035866910866910865
+140,fan_140_reykjavik_cold.csv,reykjavik_cold,healthy,none,-,healthy,-,0.007822039072039072,0.0023275335775335775,0.03987332112332112,0.00496031746031746
+141,fan_141_phoenix_arid.csv,phoenix_arid,healthy,none,-,healthy,-,0.0080509768009768,0.006562881562881563,0.024152930402930404,0.003357753357753358
+142,fan_142_singapore_tropical.csv,singapore_tropical,healthy,none,-,healthy,-,0.0005723443223443224,0.0020985958485958485,0.03987332112332112,0.004998473748473748
+143,fan_143_moscow_winter.csv,moscow_winter,healthy,none,-,healthy,-,0.005151098901098901,0.0012591575091575092,0.05795940170940171,0.0012591575091575092
+144,fan_144_chennai_coastal.csv,chennai_coastal,healthy,none,-,healthy,-,0.0012591575091575092,0.0033195970695970695,0.023618742368742368,0.0019078144078144078
+145,fan_145_delhi_continental.csv,delhi_continental,anomalous,electrical_fault (erratic power variance + drift),EASY-MEDIUM,anomalous,"power_w,sound_dba",0.09813797313797314,0.007669413919413919,0.025755494505494504,0.09714590964590965
+146,fan_146_bengaluru_plateau.csv,bengaluru_plateau,anomalous,overheat_cooling_fault (temp decouples from load),MEDIUM,anomalous,"power_w,temp_c",0.009233821733821734,0.004693223443223443,0.08913308913308914,0.0011446886446886447
+147,fan_147_mumbai_humid.csv,mumbai_humid,anomalous,"rotor_imbalance (step change, vib+sound dominant)",MEDIUM,anomalous,"power_w,accel_rms_g,sound_dba",0.05280830280830281,0.080242673992674,0.021291208791208792,0.07551129426129426
+148,fan_148_reykjavik_cold.csv,reykjavik_cold,anomalous,"efficiency_loss (whole-week slow power creep, single-factor)",VERY HARD,anomalous,power_w,0.1385836385836386,0.005647130647130647,0.04410866910866911,0.00022893772893772894
+149,fan_149_phoenix_arid.csv,phoenix_arid,healthy,none,-,healthy,-,0.001945970695970696,0.005265567765567766,0.038270757020757024,0.0011828449328449328
+150,fan_150_singapore_tropical.csv,singapore_tropical,healthy,none,-,healthy,-,0.0037774725274725275,0.004655067155067155,0.04880189255189255,0.0020222832722832725
+151,fan_151_moscow_winter.csv,moscow_winter,anomalous,"rotor_imbalance (step change, vib+sound dominant)",MEDIUM,anomalous,"power_w,accel_rms_g,temp_c,sound_dba",0.08424908424908426,0.09573412698412699,0.07970848595848595,0.09527625152625152
+152,fan_152_chennai_coastal.csv,chennai_coastal,healthy,none,-,healthy,-,0.0018315018315018315,0.005647130647130647,0.03682081807081807,0.0033195970695970695
+153,fan_153_delhi_continental.csv,delhi_continental,healthy,none,-,healthy,-,0.002976190476190476,0.0012973137973137973,0.044070512820512824,0.0006486568986568986
+154,fan_154_bengaluru_plateau.csv,bengaluru_plateau,healthy,none,-,healthy,-,0.004731379731379731,0.002632783882783883,0.05277014652014652,0.003166971916971917
+155,fan_155_mumbai_humid.csv,mumbai_humid,anomalous,electrical_fault (erratic power variance + drift),EASY-MEDIUM,anomalous,"power_w,sound_dba",0.059943528693528696,0.0023656898656898655,0.03758394383394383,0.07879273504273504
+156,fan_156_reykjavik_cold.csv,reykjavik_cold,healthy,none,-,healthy,-,0.004197191697191697,0.001717032967032967,0.04525335775335775,0.0037393162393162395
+157,fan_157_phoenix_arid.csv,phoenix_arid,healthy,none,-,healthy,-,0.0017551892551892552,0.002442002442002442,0.03498931623931624,0.003853785103785104
+158,fan_158_singapore_tropical.csv,singapore_tropical,healthy,none,-,healthy,-,0.0025183150183150185,0.003624847374847375,0.042925824175824176,0.004693223443223443
+159,fan_159_moscow_winter.csv,moscow_winter,healthy,none,-,anomalous,temp_c,0.002670940170940171,0.004464285714285714,0.06879578754578755,0.0009157509157509158
+160,fan_160_chennai_coastal.csv,chennai_coastal,anomalous,"efficiency_loss (whole-week slow power creep, single-factor)",VERY HARD,anomalous,power_w,0.12614468864468864,0.007135225885225885,0.03853785103785104,0.002632783882783883
+161,fan_161_delhi_continental.csv,delhi_continental,healthy,none,-,healthy,-,0.000992063492063492,0.0028235653235653235,0.017475579975579976,0.0020604395604395605
+162,fan_162_bengaluru_plateau.csv,bengaluru_plateau,healthy,none,-,healthy,-,0.0035485347985347985,0.004273504273504274,0.042735042735042736,0.00022893772893772894
+163,fan_163_mumbai_humid.csv,mumbai_humid,healthy,none,-,healthy,-,0.006066849816849817,0.004044566544566545,0.04017857142857143,0.001488095238095238
+164,fan_164_reykjavik_cold.csv,reykjavik_cold,healthy,none,-,healthy,-,0.005876068376068376,0.002938034188034188,0.05563186813186813,0.0037774725274725275
+165,fan_165_phoenix_arid.csv,phoenix_arid,healthy,none,-,healthy,-,0.0012591575091575092,0.004540598290598291,0.047466422466422464,0.00144993894993895
+166,fan_166_singapore_tropical.csv,singapore_tropical,healthy,none,-,healthy,-,0.004235347985347985,0.005494505494505495,0.05330433455433455,0.0032432844932844935
+167,fan_167_moscow_winter.csv,moscow_winter,anomalous,sensor_drift_temp (sudden calibration step + ramp),-,healthy,-,0.002442002442002442,0.0013354700854700855,0.030486874236874236,0.002709096459096459
+168,fan_168_chennai_coastal.csv,chennai_coastal,healthy,none,-,healthy,-,0.004693223443223443,0.0023656898656898655,0.03292887667887668,0.004426129426129426
+169,fan_169_delhi_continental.csv,delhi_continental,healthy,none,-,healthy,-,0.0014117826617826618,0.0038156288156288155,0.015567765567765568,0.0009539072039072039
+170,fan_170_bengaluru_plateau.csv,bengaluru_plateau,healthy,none,-,healthy,-,0.007745726495726496,0.0017551892551892552,0.033005189255189256,0.0004578754578754579
+171,fan_171_mumbai_humid.csv,mumbai_humid,healthy,none,-,healthy,-,0.003853785103785104,0.0030525030525030525,0.029723748473748472,0.0025183150183150185
+172,fan_172_reykjavik_cold.csv,reykjavik_cold,healthy,none,-,healthy,-,0.007669413919413919,0.005647130647130647,0.041475885225885224,0.001488095238095238
+173,fan_173_phoenix_arid.csv,phoenix_arid,healthy,none,-,healthy,-,0.0020222832722832725,0.003166971916971917,0.016865079365079364,0.0016025641025641025
+174,fan_174_singapore_tropical.csv,singapore_tropical,healthy,none,-,healthy,-,0.008814102564102564,0.006486568986568987,0.03498931623931624,0.00022893772893772894
+175,fan_175_moscow_winter.csv,moscow_winter,healthy,none,-,healthy,-,0.0022893772893772895,0.003434065934065934,0.040674603174603176,0.003205128205128205
+176,fan_176_chennai_coastal.csv,chennai_coastal,anomalous,belt_slip_load_dependent (only under high duty),HARD,anomalous,"power_w,accel_rms_g,sound_dba",0.053037240537240536,0.05162545787545787,0.06097374847374847,0.050633394383394384
+177,fan_177_delhi_continental.csv,delhi_continental,healthy,none,-,healthy,-,0.0007631257631257631,0.0025946275946275945,0.013202075702075702,0.0022893772893772895
+178,fan_178_bengaluru_plateau.csv,bengaluru_plateau,healthy,none,-,healthy,-,0.004502442002442002,0.005876068376068376,0.03537087912087912,0.001945970695970696
+179,fan_179_mumbai_humid.csv,mumbai_humid,healthy,none,-,healthy,-,0.0015644078144078145,0.00847069597069597,0.04082722832722833,0.0008012820512820513
+180,fan_180_reykjavik_cold.csv,reykjavik_cold,anomalous,"bearing_wear (gradual, correlated 4-factor creep)",HARD,anomalous,"power_w,accel_rms_g,sound_dba",0.1324023199023199,0.13419566544566544,0.049145299145299144,0.1262973137973138
+181,fan_181_phoenix_arid.csv,phoenix_arid,healthy,none,-,healthy,-,0.0030143467643467645,0.005647130647130647,0.0202991452991453,0.0016025641025641025
+182,fan_182_singapore_tropical.csv,singapore_tropical,anomalous,"efficiency_loss (whole-week slow power creep, single-factor)",VERY HARD,anomalous,power_w,0.13778235653235654,0.003624847374847375,0.03346306471306471,0.002251221001221001
+183,fan_183_moscow_winter.csv,moscow_winter,healthy,none,-,anomalous,power_w,0.012362637362637362,0.007364163614163614,0.04338369963369963,0.0020222832722832725
+184,fan_184_chennai_coastal.csv,chennai_coastal,anomalous,intermittent_stall (sparse short multi-factor dropouts),HARD,anomalous,"power_w,accel_rms_g",0.024763431013431012,0.009806166056166056,0.043116605616605616,0.0028617216117216115
+185,fan_185_delhi_continental.csv,delhi_continental,anomalous,belt_slip_load_dependent (only under high duty),HARD,anomalous,"power_w,accel_rms_g,sound_dba",0.036362942612942616,0.03895757020757021,0.03369200244200244,0.03964438339438339
+186,fan_186_bengaluru_plateau.csv,bengaluru_plateau,healthy,none,-,healthy,-,0.0023656898656898655,0.002632783882783883,0.03464590964590965,0.000992063492063492
+187,fan_187_mumbai_humid.csv,mumbai_humid,healthy,none,-,anomalous,temp_c,0.0018315018315018315,0.0027472527472527475,0.07001678876678877,0.00393009768009768
+188,fan_188_reykjavik_cold.csv,reykjavik_cold,anomalous,intermittent_stall (sparse short multi-factor dropouts),HARD,healthy,-,0.0025946275946275945,0.007135225885225885,0.04437576312576313,0.002632783882783883
+189,fan_189_phoenix_arid.csv,phoenix_arid,anomalous,belt_slip_load_dependent (only under high duty),HARD,anomalous,"power_w,accel_rms_g,sound_dba",0.1678113553113553,0.051014957264957264,0.030982905982905984,0.035256410256410256
+190,fan_190_singapore_tropical.csv,singapore_tropical,healthy,none,-,healthy,-,0.004197191697191697,0.005456349206349206,0.056394993894993896,0.0027472527472527475
+191,fan_191_moscow_winter.csv,moscow_winter,healthy,none,-,anomalous,temp_c,0.005608974358974359,0.005456349206349206,0.067002442002442,0.0035866910866910865
+192,fan_192_chennai_coastal.csv,chennai_coastal,healthy,none,-,healthy,-,0.0025183150183150185,0.003968253968253968,0.02918956043956044,0.004006410256410256
+193,fan_193_delhi_continental.csv,delhi_continental,healthy,none,-,healthy,-,0.0030525030525030525,0.004540598290598291,0.011752136752136752,0.000992063492063492
+194,fan_194_bengaluru_plateau.csv,bengaluru_plateau,healthy,none,-,healthy,-,0.002442002442002442,0.007936507936507936,0.028464590964590964,0.0007631257631257631
+195,fan_195_mumbai_humid.csv,mumbai_humid,healthy,none,-,healthy,-,0.001488095238095238,0.00434981684981685,0.03105921855921856,0.0006868131868131869
+196,fan_196_reykjavik_cold.csv,reykjavik_cold,healthy,none,-,anomalous,sound_dba,0.006372100122100122,0.0023275335775335775,0.04697039072039072,0.006868131868131868
+197,fan_197_phoenix_arid.csv,phoenix_arid,anomalous,overheat_cooling_fault (temp decouples from load),MEDIUM,healthy,-,0.005189255189255189,0.003891941391941392,0.04769536019536019,0.00144993894993895
+198,fan_198_singapore_tropical.csv,singapore_tropical,anomalous,overheat_cooling_fault (temp decouples from load),MEDIUM,anomalous,"power_w,temp_c",0.07287851037851038,0.007822039072039072,0.15018315018315018,0.0017933455433455433
+199,fan_199_moscow_winter.csv,moscow_winter,healthy,none,-,healthy,-,0.0028235653235653235,0.007097069597069597,0.034340659340659344,0.0013354700854700855

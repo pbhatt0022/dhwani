@@ -1,4 +1,4 @@
-"""Hardware-aware placement heuristic. Transparent, not learned."""
+"""Hardware-aware placement heuristic (plan section 8). Transparent, not learned."""
 
 WEIGHTS = {"latency": 0.35, "battery": 0.25, "thermal": 0.20, "availability": 0.15, "network": 0.05}
 SWITCH_MARGIN = 0.03  # hysteresis: only switch on a clear win, never flap on noise

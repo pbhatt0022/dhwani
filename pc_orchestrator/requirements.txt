@@ -1,14 +1,23 @@
-# Hub dependencies. Pinned where the Windows-on-Arm demo stack needs exact wheels.
-# Use `--only-binary :all:` on the Snapdragon PC to avoid source builds.
+# Pinned per plan section 11 (Windows-on-Arm hardening). Versions frozen from a real
+# wheels-only install on Python 3.14 (July 6). Re-dry-run with `--only-binary :all:`
+# in a fresh venv on the Snapdragon PC in hour 1 — WSL2 fallback in docs/hardware_setup.md.
 fastapi==0.139.0
 pydantic==2.13.4
 uvicorn==0.50.2
 websockets==16.0
 qrcode==8.2
-pandas>=2.3
-scikit-learn>=1.8
-joblib>=1.5
-
-# Optional: only for the PC webcam vision fallback. Verify the win_arm64 wheel exists
-# before installing on the Snapdragon PC.
+# Optional — only for the PC webcam vision fallback. Verify the win_arm64 wheel exists
+# before installing on the Snapdragon PC (plan section 11.2):
 # opencv-python
+# Optional — only for the Sarvam / local-SLM voice-alert providers (HTTP calls).
+# The default 'echo' voice provider needs no network and no extra deps.
+requests>=2.28
+# Optional — better embeddings for the SOP grounding layer (sop_rag.py: RAG over
+# docs/SOP_EDGE_BLR_01.md for grounded tickets + /api/ask). Grounding works
+# WITHOUT it via a built-in pure-Python store — and on the Snapdragon PC it has
+# to: chromadb ships NO win_arm64 wheels (verified July 11), so do not try to
+# install it there. On x64 dev machines it upgrades retrieval to MiniLM ONNX
+# embeddings; first run with internet caches the model (~80 MB) to
+# ~/.cache/chroma/onnx_models. Install with:
+#   pip install chromadb --only-binary :all:
+# chromadb

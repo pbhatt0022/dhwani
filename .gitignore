@@ -7,13 +7,16 @@ wheels/
 .playwright-mcp/
 .claude/skills/
 .tmp_dhwani_zip_*/
+.tmp_dhwani_latest_zip/
 .pytest_cache/
 pytest-cache-files-*/
 __pycache__/
 *.pyc
 floor-*.png
 pc_orchestrator/events.jsonl
+pc_orchestrator/tickets.jsonl
 pc_orchestrator/fleet_cache/
+outputs/
 key.pem
 cert.pem
 dhwani-edge-node.zip

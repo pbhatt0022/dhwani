@@ -21,7 +21,7 @@ The split is the point: this workflow is impossible on any single device.
  USB fan (rotating asset)
       │ vibration
       ▼
- UNO Q ─ STM32 MCU: samples MPU6050 @250 Hz over I2C (Wire, dedicated SDA/SCL pins)
+ UNO Q ─ STM32 MCU: samples MPU6050 @250 Hz over I2C (Wire, headers A4/A5)
       │            ring buffer → Bridge RPC "read_window"
       │ Linux side: Python fetches 1 s windows, computes features,
       │            scores vs healthy baseline
@@ -44,8 +44,7 @@ The split is the point: this workflow is impossible on any single device.
 ## UNO Q internal split (important, verified against Arduino docs)
 
 The UNO Q is two processors. The **STM32U585 MCU owns the header pins and the
-Qwiic connector** (`Wire` = the dedicated SDA/SCL pins on the digital header —
-**not A4/A5**, verified on hardware July 11; Qwiic = I2C4 on PD12/PD13 = `Wire1`,
+Qwiic connector** (headers A4/A5 = `Wire`; Qwiic = I2C4 on PD12/PD13 = `Wire1`,
 3.3 V only). The **Qualcomm QRB2210 runs Debian Linux** and owns networking and
 Python. They communicate through Arduino's Bridge RPC. So sensing is split:
 the sketch ([device_unoq/app/sketch](../device_unoq/app/sketch/sketch.ino))

@@ -1,9 +1,15 @@
-# Heat/sound/power node - Isolation Forest + rolling baseline (live detection).
+# Heat/sound/power node — Isolation Forest + rolling baseline (live detection).
 # scikit-learn ships win_arm64 wheels for the Snapdragon AI PC (Py 3.13), so
 # --only-binary :all: installs with no compiler, same as the rest of the repo.
 numpy>=2.0
 scikit-learn>=1.3
 joblib>=1.3
+
+# Predictive layer (--predict): multivariate LSTM forecaster. OPTIONAL — live
+# detection works without it. TensorFlow is large; install only if you want the
+# future-anomaly verdicts. Use tensorflow-cpu on the Snapdragon AI PC.
+tensorflow-cpu>=2.15 ; platform_system != "Darwin"
+tensorflow>=2.15 ; platform_system == "Darwin"
 
 # pyserial only needed for live Circuit Playground hardware; on any laptop the
 # simulator runs without it (sensor_reader.py falls back automatically).

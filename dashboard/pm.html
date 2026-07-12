@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <title>Dhwani — Predictive Maintenance</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="data:,">
 <style>
 @font-face{font-family:"Doto";src:url("/fonts/doto.ttf") format("truetype");
 font-weight:100 900;font-display:swap}
@@ -24,14 +23,8 @@ flex-wrap:wrap;max-width:1500px;margin:0 auto;padding:22px 20px 6px}
 #wordmark small{font:400 14px var(--sans);letter-spacing:0;color:var(--dim);margin-left:12px}
 .cap{font:600 11px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
 .hbtn{color:var(--ink);text-decoration:none;font:600 12px var(--mono);letter-spacing:.08em;
-border:1px solid #2c2c30;border-radius:999px;padding:8px 15px;transition:all .2s;background:none;cursor:pointer;
-display:inline-flex;align-items:center;gap:8px}
+border:1px solid #2c2c30;border-radius:999px;padding:8px 15px;transition:all .2s;background:none;cursor:pointer}
 .hbtn:hover{border-color:var(--acc);color:var(--acc)}
-.hbtn:focus-visible,.fan-row:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
-.hbtn[data-icon]::before{content:"";width:14px;height:14px;background:currentColor;display:inline-block;flex:none}
-[data-icon=dashboard]::before{clip-path:polygon(6% 6%,44% 6%,44% 44%,6% 44%,6% 6%,56% 6%,94% 6%,94% 44%,56% 44%,56% 6%,6% 56%,44% 56%,44% 94%,6% 94%,6% 56%,56% 56%,94% 56%,94% 94%,56% 94%,56% 56%)}
-[data-icon=map]::before{clip-path:polygon(8% 16%,34% 4%,34% 86%,8% 98%)}
-[data-icon=speaker]::before{clip-path:polygon(7% 36%,28% 36%,54% 14%,54% 86%,28% 64%,7% 64%)}
 main{display:grid;grid-template-columns:repeat(12,1fr);gap:14px;
 max-width:1500px;margin:0 auto;padding:14px 20px 28px}
 .tile{border-radius:26px;background:var(--tile);padding:20px 22px;overflow:hidden;min-width:0}
@@ -92,24 +85,24 @@ font:600 11px var(--mono);letter-spacing:.05em}
 </head>
 <body>
 <header>
-  <div id="wordmark">DHWANI<small>PM report: final detector + LSTM prognosis</small></div>
+  <div id="wordmark">DHWANI<small>predictive maintenance — final detector + LSTM prognosis</small></div>
   <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-    <a class="hbtn" href="/" data-icon="dashboard">Control room</a>
-    <a class="hbtn" href="/floor" data-icon="map">Plant floor</a>
+    <a class="hbtn" href="/">← Dashboard</a>
+    <a class="hbtn" href="/floor">Factory layout ↗</a>
     <span class="cap" id="bench">detector F1 0.98 · held-out 0.94</span>
   </div>
 </header>
 <main>
   <div class="tile" id="fleet-tile">
-    <span class="cap">Workflow fleet: maintenance priority</span>
-    <div id="fleet"><div class="note" style="margin-top:10px">Analyzing fleet. First run takes about one minute.</div></div>
+    <span class="cap">Workflow fleet — which fan needs maintenance</span>
+    <div id="fleet"><div class="note" style="margin-top:10px">Analyzing fleet… (first run takes ~1 min)</div></div>
     <div class="note" style="margin-top:14px">Verdict rule: a fan is anomalous when any channel's
       flag-rate exceeds its healthy-fleet maximum, or when more than one cross-channel spike event
-      is present. Cutoffs are calibrated on healthy fans only. See testing/ for the benchmark.</div>
+      is present. All cutoffs calibrated on healthy fans only — see testing/ for the benchmark.</div>
   </div>
   <div class="tile" id="detail-tile">
     <span class="cap">Machine detail</span>
-    <div id="detail"><div class="note" style="margin-top:10px">Select a fan to inspect its evidence.</div></div>
+    <div id="detail"><div class="note" style="margin-top:10px">Select a fan on the left.</div></div>
   </div>
 </main>
 <script>
@@ -132,13 +125,11 @@ function renderFleet(){
     const via = bad ? (m.faulted_channel_labels.length
         ? "faulted: <b>" + m.faulted_channel_labels.join(", ") + "</b>"
         : `<b>${m.spike_events} spike events</b> (stall)`) : "all channels within healthy cutoffs";
-    return `<div class="fan-row${m.machine_id===SELECTED?" sel":""}" role="button" tabindex="0"
-      onclick="select('${m.machine_id}')"
-      onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();select('${m.machine_id}')}">
+    return `<div class="fan-row${m.machine_id===SELECTED?" sel":""}" onclick="select('${m.machine_id}')">
       <div class="fan-top"><span class="fan-name">${m.label}</span>
         <span class="fan-region">${(m.region||"").replace(/_/g," ")}</span>
         <span class="chip ${bad?"anomalous":"healthy"}">${m.verdict}</span></div>
-      <div class="fan-sub">${bad ? "<b>" + m.fault_code + "</b>: " + via : via}</div>
+      <div class="fan-sub">${bad ? "<b>" + m.fault_code + "</b> — " + via : via}</div>
       <div class="fan-maint ${maintClass(m)}">${maintWord(m)}</div>
     </div>`;
   }).join("");
@@ -214,10 +205,10 @@ async function select(mid){
       <span class="chip ${bad?"anomalous":"healthy"}">${r.verdict}</span>
       <span class="note">${(r.region||"").replace(/_/g," ")} · ${r.days_of_data} days of data ·
         benchmark truth: ${r.ground_truth}</span>
-      <button class="hbtn" data-icon="speaker" style="margin-left:auto" onclick="announce('${mid}', this)">Speak summary</button>
+      <button class="hbtn" style="margin-left:auto" onclick="announce('${mid}', this)">🔊 Announce (SLM → voice)</button>
     </div>
     <div id="d-cause">${bad
-      ? `<b>Cause: ${r.fault_code}.</b> ${r.fault_reason}.`
+      ? `<b>Cause — ${r.fault_code}.</b> ${r.fault_reason}.`
       : `No fault: ${r.fault_reason}.`}
       ${r.first_alert_day != null ? ` First daily health alert on <b>day ${r.first_alert_day}</b> of ${r.days_of_data}.` : ""}</div>
     <div class="metrics">
@@ -228,8 +219,8 @@ async function select(mid){
     </div>
     <div id="charts">${charts}</div>
     <div class="note" id="legendline">Daily health index (frozen-anchor |z|, log scale) per channel ·
-      <span style="color:var(--warn)">dashed amber</span> alert threshold ·
-      <span style="color:var(--info)">dashed blue</span> 14-day forecast ·
+      <span style="color:var(--warn)">— —</span> alert threshold (healthy-fleet max) ·
+      <span style="color:var(--info)">— —</span> 14-day LSTM forecast ·
       <span style="color:var(--bad)">|</span> first alert day</div>
     <div id="rates">
       <span class="cap" style="display:block;margin-bottom:2px">Channel flag rates vs healthy-max cutoffs</span>
@@ -244,15 +235,15 @@ async function announce(mid, btn){
     const d = await (await fetch(`/api/pm/${mid}/announce`, {method:"POST",
       headers:{"Content-Type":"application/json"}, body:"{}"})).json();
     if (d.ok){
-      btn.textContent = "spoken: " + (d.brain || "hub");
+      btn.textContent = "🔊 spoken via " + (d.brain || "hub");
       if (d.event && d.event.audio_url){
         try{ new Audio(d.event.audio_url).play().catch(()=>{}); }catch(e){}
       } else if ("speechSynthesis" in window){
         const u = new SpeechSynthesisUtterance((d.event && d.event.text) || d.text);
         speechSynthesis.cancel(); speechSynthesis.speak(u);
       }
-    } else btn.textContent = "not available";
-  }catch(e){ btn.textContent = "not available"; }
+    } else btn.textContent = "unavailable";
+  }catch(e){ btn.textContent = "unavailable"; }
   setTimeout(()=>{ btn.textContent = old; }, 4000);
 }
 

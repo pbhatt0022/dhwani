@@ -96,9 +96,7 @@ Run sheet with spoken lines and fallbacks: [docs/demo_script.md](docs/demo_scrip
 
 ## Setup from scratch
 
-Use Python 3.13 for the full wheels-only stack on the Snapdragon AI PC. Python
-3.14 can run the tests when matching wheels are already installed, but some PM
-analysis wheels may lag that interpreter.
+Requires Python 3.11+ (validated on 3.13 and 3.14).
 
 ```bash
 git clone https://github.com/pbhatt0022/dhwani.git
@@ -107,14 +105,6 @@ python -m venv .venv
 .venv\Scripts\activate            # Windows (source .venv/bin/activate on Linux)
 pip install --only-binary :all: -r pc_orchestrator/requirements.txt
 pip install --only-binary :all: -r device_unoq/requirements.txt   # only for live/simulated sensing
-pip install --only-binary :all: -r device_playground/requirements.txt  # heat/sound/power node
-```
-
-For a development machine that should run every subsystem, use the unified
-entrypoint instead:
-
-```bash
-pip install --only-binary :all: -r requirements.txt
 ```
 
 `--only-binary :all:` guarantees a wheels-only install (no compiler needed). All
@@ -181,7 +171,8 @@ The event log is append-only JSONL at `pc_orchestrator/events.jsonl`.
 ## Tests
 
 ```bash
-python -m pytest tests
+python tests/test_fusion_engine.py
+python tests/test_policy.py        # or: pytest tests/
 ```
 
 ## Notes

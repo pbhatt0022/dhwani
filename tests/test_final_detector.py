@@ -12,7 +12,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from pc_orchestrator import csv_analysis, final_detector as fd
+from pc_orchestrator import api_server, csv_analysis, final_detector as fd
 
 
 def test_lstm_forecast():
@@ -65,6 +65,19 @@ def test_fleet_verdicts():
     for mid in ("fan_01", "fan_02", "fan_03", "fan_04", "fan_05"):
         assert reports[mid]["spike_events"] <= fd.SPIKE_CUTOFF
         assert not reports[mid]["faulted_channels"]
+
+
+def test_demo_fans_surface_as_anomalous_in_snapshot():
+    """The demo replay fans must be surfaced as alerting even if the PM report
+    is otherwise healthy, so the floor diagnosis matches the streamed packet."""
+    api_server.state["fleet_ready"] = True
+    csv_analysis.warm_up()
+    snap1 = api_server.machine_snapshot("fan_01")
+    snap5 = api_server.machine_snapshot("fan_05")
+    assert snap1["status"] == "alert"
+    assert snap5["status"] == "alert"
+    assert snap1["pm"]["verdict"] == "ANOMALOUS"
+    assert snap5["pm"]["verdict"] == "ANOMALOUS"
 
 
 if __name__ == "__main__":

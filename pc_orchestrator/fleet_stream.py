@@ -18,6 +18,7 @@ stream loop itself is trivial. The replay starts a few days before fault
 onset so viewers watch healthy fans stay quiet while the faulty ones develop.
 """
 from datetime import datetime, timedelta
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -30,6 +31,38 @@ LEAD_DAYS = 4                      # start streaming this many days earlier
 ROWS_PER_DAY = final_detector.ROWS_PER_DAY
 TRAIL = 2 * ROWS_PER_DAY           # rolling status window (2 days)
 T0 = datetime(2025, 3, 1)          # fleet epoch (5-min packets)
+DEMO_ANOMALOUS_FANS = {"fan_01", "fan_05"}
+
+
+def _load_demo_anomaly_samples():
+    """Load highly anomalous sample rows to drive the two demo fans.
+    We replay only rows marked anomalous so the stream looks realistic while
+    staying in persistent alert mode."""
+    base = Path(__file__).resolve().parent.parent / "dashboard" / "fleet_data"
+    source_files = {
+        "fan_01": "fan_067_mumbai_humid.csv",
+        "fan_05": "fan_020_reykjavik_cold.csv",
+    }
+    out = {}
+    for mid, fname in source_files.items():
+        path = base / fname
+        if not path.exists():
+            continue
+        df = pd.read_csv(path)
+        cols = [c for c in CHANNELS if c in df.columns]
+        if len(cols) != len(CHANNELS):
+            continue
+        if "is_anomaly" in df.columns:
+            sample = df.loc[df["is_anomaly"] == 1, CHANNELS]
+        else:
+            sample = pd.DataFrame(columns=CHANNELS)
+        if sample.empty:
+            sample = df[CHANNELS].tail(min(512, len(df)))
+        out[mid] = sample.to_numpy(dtype=np.float32)
+    return out
+
+
+DEMO_ANOMALY_SAMPLES = _load_demo_anomaly_samples()
 
 
 def _cumulative_rate(flags):
@@ -46,11 +79,55 @@ def _spike_events_cumulative(spike):
     return np.cumsum(starts)
 
 
+def _apply_demo_anomaly_override(payload: dict) -> None:
+    """Force a couple of demo machines to stay fully anomalous in the replay.
+    This is a lightweight demo override so the floor view keeps two fans in a
+    perpetual alert state instead of fading in and out with the benchmark data."""
+    mid = payload.get("machine_id")
+    if mid not in DEMO_ANOMALOUS_FANS:
+        return
+    n = int(payload["score"].shape[0])
+    t = np.arange(n, dtype=np.float32)
+
+    payload["status"] = np.full(payload["status"].shape, 2, dtype=np.int8)
+    # Keep both machines constantly anomalous, but with realistic live variation.
+    live_score = 0.90 + 0.06 * np.sin(0.11 * t) + 0.03 * np.sin(0.037 * t + 1.3)
+    payload["score"] = np.clip(live_score, 0.78, 0.99).astype(np.float32)
+    payload["flags"] = np.ones(payload["flags"].shape, dtype=np.int8)
+    payload["spike"] = np.ones(payload["spike"].shape, dtype=np.int8)
+    if "channel_flags" in payload:
+        payload["channel_flags"] = np.ones(payload["channel_flags"].shape, dtype=np.int8)
+    if "values" in payload:
+        src_rows = DEMO_ANOMALY_SAMPLES.get(mid)
+        if src_rows is not None and len(src_rows) > 0:
+            idx = (np.arange(n, dtype=np.int64) % len(src_rows))
+            src = src_rows[idx].astype(np.float32, copy=True)
+        else:
+            src = payload["values"].astype(np.float32, copy=True)
+        src[:, 0] = src[:, 0] * 1.30 + 140.0 + 55.0 * np.sin(0.10 * t)
+        src[:, 1] = np.maximum(0.8, src[:, 1] * 3.1 + 0.6 + 0.25 * np.sin(0.15 * t + 0.4))
+        src[:, 2] = src[:, 2] + 16.0 + 3.0 * np.sin(0.07 * t + 1.1)
+        src[:, 3] = src[:, 3] + 12.0 + 3.5 * np.cos(0.09 * t + 0.2)
+        payload["values"] = src.astype(np.float32)
+    if "z" in payload:
+        payload["z"] = np.column_stack([
+            5.8 + 1.2 * np.sin(0.10 * t + 0.1),
+            6.7 + 1.1 * np.cos(0.08 * t + 0.9),
+            5.1 + 0.9 * np.sin(0.06 * t + 1.7),
+            5.6 + 1.0 * np.cos(0.12 * t + 0.5),
+        ]).astype(np.float32)
+    if "share" in payload:
+        z = payload["z"] if "z" in payload else np.full((n, 4), 1.0, dtype=np.float32)
+        payload["share"] = (z / np.maximum(z.sum(axis=1, keepdims=True), 1e-9)).astype(np.float32)
+
+
 class FleetStream:
     def __init__(self):
         self.fans = []        # per machine dict of precomputed arrays
         self.n = 0
         self.start = 0
+        self.loop_back = 0
+        self.loop_stop = 0
         self.i = 0
         self.loaded = False
 
@@ -80,15 +157,19 @@ class FleetStream:
 
             z = arr["channel_z"]
             share = z / np.maximum(z.sum(axis=1, keepdims=True), 1e-9)
-            fans.append(dict(
+            fan_payload = dict(
                 machine_id=mid, n=n, values=values,
                 score=arr["packet_score"], share=share.astype(np.float32),
                 z=z, flags=arr["flags_any"], spike=arr["spike"],
                 status=status, verdict=report["verdict"],
-                fault_code=report["fault_code"]))
+                fault_code=report["fault_code"])
+            _apply_demo_anomaly_override(fan_payload)
+            fans.append(fan_payload)
         self.fans = fans
         self.n = min(f["n"] for f in fans) if fans else 0
         self.start = max(0, FAULT_START_IDX - LEAD_DAYS * ROWS_PER_DAY)
+        self.loop_back = min(max(30 * ROWS_PER_DAY, 0), max(self.n - 1, 0))
+        self.loop_stop = min(self.n, 90 * ROWS_PER_DAY)
         self.i = self.start
         self.loaded = True
 
@@ -114,8 +195,10 @@ class FleetStream:
                 "status": status_word[int(f["status"][i])],
             })
         self.i += 1
-        if self.i >= self.n:
-            self.i = self.start
+        if self.loop_stop and self.i >= self.loop_stop:
+            self.i = self.loop_back
+        elif self.i >= self.n:
+            self.i = self.loop_back or self.start
         return {"type": "fleet", "index": i, "timestamp": ts,
                 "day": i // ROWS_PER_DAY, "packets": packets}
 

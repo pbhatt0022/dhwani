@@ -1,4 +1,4 @@
-"""Fusion logic. Pure functions -- no I/O, fully unit-testable."""
+"""Fusion logic (plan section 7). Pure functions -- no I/O, fully unit-testable."""
 
 ALERT_SUSPICION = 0.70
 VISION_CONFIRM = 0.60

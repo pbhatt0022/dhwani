@@ -1,81 +1,214 @@
 /* Shared voicebot + website-translation layer for both dashboard pages.
-   Loaded after each page's inline script, so it can rely on #voicebtn, #langsel
-   and the voice tile (#voice-tile / #voice-text / #voice-meta) existing.
+  Loaded after each page's inline script, so it can rely on #voicebtn, #langsel
+  and an optional response surface (#qa-* preferred, falling back to #voice-*).
 
-   1. Google Translate website widget: translates the WHOLE page (tiles, timeline,
-      buttons) into the language picked in #langsel. Loads from translate.google.com,
-      so it needs internet; offline the page simply stays English while the alert
-      phrase table keeps regional text working.
+  1. Sarvam page translation: translates visible UI text when #langsel changes
+    by calling the hub's /api/translate/batch endpoint.
    2. Mic "Ask" button: hold a conversation with the hub. Records the question,
       sends it to /api/voicebot/ask (Sarvam speech-to-text when SARVAM_API_KEY is
       configured, browser speech recognition otherwise), and plays/speaks the
       answer that the hub built from live fleet state. */
 (function(){
   "use strict";
-  const B47 = {hi:"hi-IN", ta:"ta-IN", te:"te-IN", kn:"kn-IN",
-               mr:"mr-IN", bn:"bn-IN", gu:"gu-IN", en:"en-IN"};
+  const B47 = {
+    as:"as-IN", bn:"bn-IN", brx:"brx-IN", doi:"doi-IN", gu:"gu-IN",
+    hi:"hi-IN", kn:"kn-IN", ks:"ks-IN", kok:"kok-IN", mai:"mai-IN",
+    ml:"ml-IN", mni:"mni-IN", mr:"mr-IN", ne:"ne-IN", or:"or-IN",
+    pa:"pa-IN", sa:"sa-IN", sat:"sat-IN", sd:"sd-IN", ta:"ta-IN",
+    te:"te-IN", ur:"ur-IN", en:"en-IN"
+  };
   const langsel = document.getElementById("langsel");
   const voicebtn = document.getElementById("voicebtn");
   if (!langsel || !voicebtn) return;
 
   let SARVAM_ON = false;
-  fetch("/api/languages").then(r => r.json())
-    .then(d => { SARVAM_ON = !!d.sarvam_configured; }).catch(() => {});
 
-  /* ---------------- Google Translate website translation ---------------- */
-  function initGoogleTranslate(){
-    const host = document.createElement("div");
-    host.id = "google_translate_element";
-    host.style.display = "none";
-    document.body.appendChild(host);
-    const css = document.createElement("style");
-    css.textContent =
-      ".goog-te-banner-frame,#goog-gt-tt,.goog-te-balloon-frame{display:none!important}" +
-      "body{top:0!important}" +
-      ".goog-text-highlight{background:none!important;box-shadow:none!important}";
-    document.head.appendChild(css);
-    window.googleTranslateElementInit = function(){
-      new google.translate.TranslateElement(
-        {pageLanguage: "en", includedLanguages: Object.keys(B47).join(","),
-         autoDisplay: false},
-        "google_translate_element");
-    };
-    const s = document.createElement("script");
-    s.src = "https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";
-    s.onerror = () => console.warn("[dhwani] Google Translate unavailable. Page stays English.");
-    document.head.appendChild(s);
+  /* ---------------- Sarvam page translation ---------------- */
+  const TRANS = {
+    nodes: [],
+    cache: {},
+    initialized: false,
+    seq: 0,
+    applying: false,
+    currentLanguage: "en",
+    timer: null,
+  };
+
+  function isExcludedElement(el){
+    const blockedIds = new Set(["askbtn", "voicebtn", "timeline", "feed", "alert-list", "qa-tile", "voice-tile"]);
+    let cur = el;
+    while (cur){
+      if (cur.nodeType !== Node.ELEMENT_NODE){
+        cur = cur.parentElement;
+        continue;
+      }
+      if (cur.hasAttribute && cur.hasAttribute("data-no-translate")) return true;
+      if (cur.id && blockedIds.has(cur.id)) return true;
+      const tag = cur.tagName;
+      if (tag === "BUTTON" || tag === "TEXTAREA" || tag === "INPUT" || tag === "SELECT" || tag === "OPTION") return true;
+      cur = cur.parentElement;
+    }
+    return false;
   }
 
-  function setPageLanguage(code){
-    if (code === "en"){
-      // revert to the original page: clear the googtrans cookie and reload
-      document.cookie = "googtrans=;path=/;expires=Thu, 01 Jan 1970 00:00:00 GMT";
-      if (document.documentElement.className.includes("translated")) location.reload();
+  function shouldTranslateText(text){
+    if (!text) return false;
+    const t = text.trim();
+    if (!t || t.length > 220) return false;
+    if (!/[A-Za-z]/.test(t)) return false;
+    if (/^[0-9\s.,:%()\[\]{}+\-_/]+$/.test(t)) return false;
+    return true;
+  }
+
+  function trackNode(node){
+    if (!node || node.__dhwaniTracked) return;
+    if (isExcludedElement(node.parentElement)) return;
+    const text = node.nodeValue || "";
+    if (!shouldTranslateText(text)) return;
+    node.__dhwaniOriginal = text;
+    node.__dhwaniTracked = true;
+    TRANS.nodes.push(node);
+  }
+
+  function scanTranslatableNodes(root){
+    if (!root) return;
+    if (root.nodeType === Node.TEXT_NODE){
+      trackNode(root);
       return;
     }
-    const combo = document.querySelector(".goog-te-combo");
-    if (combo){
-      combo.value = code;
-      combo.dispatchEvent(new Event("change"));
-    } else {
-      // widget not ready/blocked: cookie + reload translates on load
-      document.cookie = "googtrans=/en/" + code + ";path=/";
-      location.reload();
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode(node){
+        const parent = node.parentElement;
+        if (!parent) return NodeFilter.FILTER_REJECT;
+        if (isExcludedElement(parent)) return NodeFilter.FILTER_REJECT;
+        const tag = parent.tagName;
+        if (tag === "SCRIPT" || tag === "STYLE" || tag === "NOSCRIPT" ||
+            tag === "TEXTAREA" || tag === "INPUT" || tag === "OPTION"){
+          return NodeFilter.FILTER_REJECT;
+        }
+        return shouldTranslateText(node.nodeValue || "")
+          ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+      }
+    });
+    let n;
+    while ((n = walker.nextNode())){
+      trackNode(n);
     }
   }
 
-  initGoogleTranslate();
+  function scheduleRetranslate(){
+    if (TRANS.currentLanguage === "en") return;
+    clearTimeout(TRANS.timer);
+    TRANS.timer = setTimeout(() => {
+      translatePageWithSarvam(TRANS.currentLanguage).catch(() => {});
+    }, 500);
+  }
+
+  function initTranslatableNodes(){
+    if (TRANS.initialized) return;
+    scanTranslatableNodes(document.body);
+    const observer = new MutationObserver(mutations => {
+      if (TRANS.applying) return;
+      let changed = false;
+      for (const mutation of mutations){
+        if (mutation.type === "characterData"){
+          const node = mutation.target;
+          if (!node || !shouldTranslateText(node.nodeValue || "")) continue;
+          if (isExcludedElement(node.parentElement)) continue;
+          if (!node.__dhwaniTracked) trackNode(node);
+          node.__dhwaniOriginal = node.nodeValue;
+          changed = true;
+          continue;
+        }
+        if (mutation.type === "childList"){
+          mutation.addedNodes.forEach(node => scanTranslatableNodes(node));
+          if (mutation.addedNodes.length) changed = true;
+        }
+      }
+      if (changed) scheduleRetranslate();
+    });
+    observer.observe(document.body, {subtree: true, childList: true, characterData: true});
+    TRANS.observer = observer;
+    TRANS.initialized = true;
+  }
+
+  function restoreEnglish(){
+    for (const n of TRANS.nodes){
+      if (typeof n.__dhwaniOriginal === "string") n.nodeValue = n.__dhwaniOriginal;
+    }
+  }
+
+  async function translatePageWithSarvam(code){
+    initTranslatableNodes();
+    TRANS.currentLanguage = code;
+    scanTranslatableNodes(document.body);
+    if (code === "en"){
+      restoreEnglish();
+      return;
+    }
+    const originals = [];
+    for (const n of TRANS.nodes){
+      const base = (typeof n.__dhwaniOriginal === "string" ? n.__dhwaniOriginal : n.nodeValue || "").trim();
+      if (!shouldTranslateText(base)) continue;
+      originals.push(base);
+    }
+    const uniq = Array.from(new Set(originals)).slice(0, 240);
+    if (!uniq.length) return;
+
+    const key = code + "::" + uniq.join("\n");
+    let map = TRANS.cache[key];
+    if (!map){
+      const run = ++TRANS.seq;
+      const r = await fetch("/api/translate/batch", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({language: code, texts: uniq}),
+      });
+      const j = await r.json();
+      if (run !== TRANS.seq) return;
+      if (!j.ok || !j.translations) return;
+      map = j.translations;
+      TRANS.cache[key] = map;
+    }
+    TRANS.applying = true;
+    try{
+      for (const n of TRANS.nodes){
+        if (!n || !n.parentElement) continue;
+        const base = (typeof n.__dhwaniOriginal === "string" ? n.__dhwaniOriginal : n.nodeValue || "").trim();
+        if (!shouldTranslateText(base)) continue;
+        n.nodeValue = map[base] || base;
+      }
+    } finally {
+      TRANS.applying = false;
+    }
+  }
+
+  window.__dhwaniTranslatePage = translatePageWithSarvam;
+
   // runs alongside the page's own onchange (which sets the hub alert language)
-  langsel.addEventListener("change", e => setPageLanguage(e.target.value));
+  langsel.addEventListener("change", e => {
+    translatePageWithSarvam(e.target.value).catch(() => {});
+  });
+
+  fetch("/api/languages").then(r => r.json())
+    .then(d => {
+      SARVAM_ON = !!d.sarvam_configured;
+      const initialLang = d.current || langsel.value || "en";
+      translatePageWithSarvam(initialLang).catch(() => {});
+    }).catch(() => {
+      translatePageWithSarvam(langsel.value || "en").catch(() => {});
+    });
 
   /* ---------------- mic ask button ---------------- */
-  const micBtn = document.createElement("button");
-  micBtn.id = "askbtn";
+  let micBtn = document.getElementById("askbtn");
+  if (!micBtn){
+    micBtn = document.createElement("button");
+    micBtn.id = "askbtn";
+    voicebtn.parentNode.insertBefore(micBtn, voicebtn.nextSibling);
+  }
   micBtn.className = voicebtn.className.replace(/\bon\b/, "").trim();
-  micBtn.title = "ask Dhwani about the fleet, for example: how is pump 3?";
-  micBtn.dataset.icon = "mic";
-  micBtn.textContent = "Ask Dhwani";
-  voicebtn.parentNode.insertBefore(micBtn, voicebtn.nextSibling);
+  micBtn.title = "ask the voicebot about the fleet (e.g. 'how is pump 3?')";
+  if (!micBtn.textContent.trim()) micBtn.textContent = "🎤 Ask";
 
   function currentLang(){ return (window.VOICE && VOICE.lang) || langsel.value || "en"; }
 
@@ -87,27 +220,47 @@
     speechSynthesis.speak(u);
   }
 
+  function getVoiceSurface(){
+    const qaTile = document.getElementById("qa-tile");
+    const qaText = document.getElementById("qa-text");
+    const qaMeta = document.getElementById("qa-meta");
+    if (qaTile && qaText && qaMeta) return {tile: qaTile, text: qaText, meta: qaMeta};
+    const voiceTile = document.getElementById("voice-tile");
+    const voiceText = document.getElementById("voice-text");
+    const voiceMeta = document.getElementById("voice-meta");
+    if (voiceTile && voiceText && voiceMeta) return {tile: voiceTile, text: voiceText, meta: voiceMeta};
+    return null;
+  }
+
   function showQA(d){
-    const tile = document.getElementById("voice-tile");
-    if (tile){
-      tile.style.display = "block";
-      const t = document.getElementById("voice-text");
-      t.textContent = d.answer || "";
-      t.style.color = "";
-      document.getElementById("voice-meta").textContent =
-        `Ask: ${d.question} · ${(d.language_name || d.language || "").toUpperCase()} · ${d.provider}${d.brain ? " · " + d.brain : ""}`;
+    const surface = getVoiceSurface();
+    if (surface){
+      surface.tile.style.display = "block";
+      surface.text.textContent = d.answer || "";
+      surface.text.style.color = "";
+      surface.meta.textContent =
+        `🎙 “${d.question}” · ${(d.language_name || d.language || "").toUpperCase()} · via ${d.provider}${d.brain ? " · " + d.brain : ""}`;
     }
-    // sarvam returns real speech; the echo placeholder defers to browser TTS
-    if (d.provider && d.provider !== "echo" && d.audio_url){
-      try{ new Audio(d.audio_url).play().catch(() => sayLocal(d.answer, d.language)); }
-      catch(e){ sayLocal(d.answer, d.language); }
-    } else {
-      sayLocal(d.answer, d.language);
+    // Speak immediately in-browser so QA stays responsive even if remote TTS
+    // is slow or blocked by autoplay policy.
+    sayLocal(d.answer, d.language);
+    if (d.audio_url && !d.fast_tts){
+      try { new Audio(d.audio_url).play().catch(() => {}); }
+      catch(e){}
     }
   }
 
+  function showVoiceNotice(message, detail){
+    const surface = getVoiceSurface();
+    if (!surface) return;
+    surface.tile.style.display = "block";
+    surface.text.textContent = message || "";
+    surface.text.style.color = "";
+    surface.meta.textContent = detail || "VOICEBOT";
+  }
+
   async function askWithText(text){
-    const r = await fetch("/api/voicebot/ask", {
+    const r = await fetch("/api/voicebot/ask?fast=1", {
       method: "POST", headers: {"Content-Type": "application/json"},
       body: JSON.stringify({text, language: currentLang()}),
     });
@@ -115,7 +268,7 @@
   }
 
   async function askWithAudio(blob){
-    const r = await fetch("/api/voicebot/ask?language=" + encodeURIComponent(currentLang()),
+    const r = await fetch("/api/voicebot/ask?fast=1&language=" + encodeURIComponent(currentLang()),
       {method: "POST", headers: {"Content-Type": "audio/wav"}, body: blob});
     return r.json();
   }
@@ -124,15 +277,28 @@
   function browserSTT(lang){
     return new Promise((resolve, reject) => {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) return reject(new Error("no speech recognition in this browser"));
+      if (!SR) return reject(new Error("speech_recognition_unavailable"));
       const rec = new SR();
       rec.lang = B47[lang] || "en-IN";
       rec.interimResults = false;
+      rec.continuous = false;
       let settled = false;
-      rec.onresult = e => { settled = true; resolve(e.results[0][0].transcript); };
-      rec.onerror = e => { if (!settled){ settled = true; reject(new Error(e.error)); } };
-      rec.onend = () => { if (!settled){ settled = true; reject(new Error("no speech detected")); } };
-      rec.start();
+      const settle = (fn, value) => { if (settled) return; settled = true; fn(value); };
+      rec.onresult = e => {
+        const text = (e.results && e.results[0] && e.results[0][0] && e.results[0][0].transcript || "").trim();
+        if (text) settle(resolve, text); else settle(reject, new Error("no speech detected"));
+      };
+      rec.onerror = e => {
+        const error = (e && e.error) || "speech_error";
+        const mapped = error === "not-allowed" || error === "service-not-allowed" || error === "audio-capture" ? "mic blocked" : error;
+        settle(reject, new Error(mapped));
+      };
+      rec.onend = () => { if (!settled) settle(reject, new Error("no speech detected")); };
+      try { rec.start(); } catch (err) {
+        const raw = err && (err.name || err.message || "speech_error");
+        const mapped = raw === "NotAllowedError" || raw === "Permission denied" || raw === "SecurityError" ? "mic blocked" : raw;
+        settle(reject, new Error(mapped));
+      }
     });
   }
 
@@ -140,8 +306,23 @@
   const MIC = {active: false, stream: null, ctx: null, src: null, proc: null,
                chunks: [], rate: 44100, timer: null};
 
+  function normalizeVoiceError(err){
+    if (!err) return "couldn't hear you";
+    const raw = err && ((typeof err === "string") ? err : (err.message || err.name || ""));
+    const text = String(raw || "").toLowerCase();
+    if (!text) return "couldn't hear you";
+    if (text.includes("notallowed") || text.includes("permission") || text.includes("denied") || text.includes("service-not-allowed") || text.includes("mic blocked")) return "mic blocked";
+    if (text.includes("notfound") || text.includes("unavailable")) return "mic_unavailable";
+    if (text.includes("speech_recognition_unavailable") || text.includes("speech_error") || text.includes("no speech detected")) return text;
+    return text;
+  }
+
   async function micStart(){
-    MIC.stream = await navigator.mediaDevices.getUserMedia({audio: true});
+    try{
+      MIC.stream = await navigator.mediaDevices.getUserMedia({audio: true});
+    }catch(err){
+      throw new Error((err && (err.name === "NotAllowedError" || err.name === "NotFoundError")) ? "mic blocked" : "mic_unavailable");
+    }
     MIC.ctx = new (window.AudioContext || window.webkitAudioContext)();
     MIC.rate = MIC.ctx.sampleRate;
     MIC.src = MIC.ctx.createMediaStreamSource(MIC.stream);
@@ -199,11 +380,11 @@
   }
 
   /* --- button state machine: idle -> listening -> thinking -> idle --- */
-  const IDLE_LABEL = "Ask Dhwani";
+  const IDLE_LABEL = "🎤 Ask";
   let busy = false;
 
   function fail(msg){
-    micBtn.textContent = msg;
+    micBtn.textContent = "🎤 " + msg;
     setTimeout(() => { micBtn.textContent = IDLE_LABEL; }, 2500);
   }
 
@@ -225,13 +406,16 @@
         return;
       }
       if (SARVAM_ON){                        // first tap: start recording
+        busy = true;
+        micBtn.textContent = "⏺ starting mic…";
         await micStart();
-        micBtn.textContent = "Listening: tap to stop";
+        busy = false;
+        micBtn.textContent = "⏺ listening — tap to stop";
         return;
       }
       // no Sarvam key: browser speech recognition end-to-end
       busy = true;
-      micBtn.textContent = "Listening...";
+      micBtn.textContent = "⏺ listening…";
       const text = await browserSTT(currentLang());
       micBtn.textContent = "… thinking";
       const d = await askWithText(text);
@@ -242,7 +426,14 @@
       console.warn("[dhwani voicebot]", err);
       busy = false;
       if (MIC.active){ try{ micStop(); }catch(e){} }
-      fail(err && err.message === "not-allowed" ? "mic blocked" : "couldn't hear you");
+      const msg = normalizeVoiceError(err);
+      const permissionIssue = msg === "mic blocked" || msg === "mic_unavailable" || msg === "not-allowed" || msg === "service-not-allowed" || msg.includes("permission") || msg.includes("denied") || msg.includes("notallowed");
+      if (permissionIssue){
+        showVoiceNotice("Microphone access is blocked. Please allow mic access in the browser and tap Ask again.", "VOICEBOT · permission required");
+      } else {
+        showVoiceNotice("I couldn’t hear you clearly. Please try again.", "VOICEBOT · retry");
+      }
+      fail(permissionIssue ? "mic blocked" : "couldn't hear you");
     }
   };
 })();

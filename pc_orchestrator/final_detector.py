@@ -204,8 +204,7 @@ def channel_signals(x, how, cfg=CFG):
     Xs = StandardScaler().fit_transform(feat)
     iso = IsolationForest(n_estimators=cfg["n_estimators"],
                           contamination=cfg["contamination"],
-                          random_state=cfg["random_state"],
-                          n_jobs=int(os.environ.get("DHWANI_IFOREST_JOBS", "1")))
+                          random_state=cfg["random_state"], n_jobs=-1)
     iso.fit(Xs[:n_train])
     sc = iso.decision_function(Xs)
     tr_sc = sc[:n_train]

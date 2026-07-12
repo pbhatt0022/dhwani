@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dhwani Tickets</title>
+<style>
+  :root{--bg:#07121d;--panel:#0d1b28;--line:rgba(159,198,232,.18);--ink:#eaf6ff;--dim:#8aa7c2;--ok:#7fe0a8;--warn:#f2c66a;--bad:#ff8578;--acc:#8fd9ff;--mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace}
+  *{box-sizing:border-box} body{margin:0;background:radial-gradient(circle at top,#12314f 0,#07121d 46%,#06101b 100%);color:var(--ink);font:14px/1.5 Inter,system-ui,sans-serif} main{max-width:1280px;margin:0 auto;padding:24px}
+  h1{margin:0 0 8px;font:600 26px var(--mono)} .sub{color:var(--dim);margin-bottom:20px}.topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:20px}.nav{display:flex;gap:10px;flex-wrap:wrap}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}.card{background:rgba(11,24,39,.78);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 18px 36px rgba(0,0,0,.22)}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sev{border-radius:999px;padding:3px 8px;font:700 10px var(--mono);letter-spacing:.12em;text-transform:uppercase}.sev-medium{background:#4d3b18;color:var(--warn)}.sev-high,.sev-critical{background:#4f1f1c;color:var(--bad)}
+  .state{margin-left:auto;color:var(--dim);font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase}.id{font:700 12px var(--mono);color:var(--acc)} .stack{display:grid;gap:12px}.action,.reason,.output{margin:0;padding:12px;border-radius:12px;background:rgba(143,217,255,.08);border:1px solid rgba(143,217,255,.15)}
+  .reason{background:rgba(255,255,255,.03);border:1px solid var(--line)} .output{background:rgba(127,224,168,.05);border:1px solid rgba(127,224,168,.2)} .label{font:700 10px var(--mono);letter-spacing:.12em;color:var(--dim);text-transform:uppercase;margin-bottom:6px}
+  .draft{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)} .meta{color:var(--dim);font-size:12px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.btn{display:inline-flex;align-items:center;justify-content:center;padding:10px 12px;border-radius:10px;border:1px solid var(--line);color:var(--ink);text-decoration:none;background:rgba(255,255,255,.03)}
+  .btn.primary{background:linear-gradient(135deg,#1c83ff,#4e6cff);border:0}.empty{padding:24px;border:1px dashed var(--line);border-radius:16px;color:var(--dim)}
+  .approved{color:var(--ok)} .rejected{color:var(--bad)} .fallback{color:var(--warn)}
+  .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}.kv div{padding:10px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid var(--line)}.tiny{display:block;color:var(--dim);font:700 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;margin-bottom:4px}
+  pre{white-space:pre-wrap;font:13px/1.5 var(--mono);margin:0}
+ </style>
+</head>
+<body>
+<main>
+  <div class="topbar">
+    <div>
+      <h1>Ticket Lifecycle</h1>
+      <div class="sub">Separate ticketing page with the ticket output, maker-checker output, and lifecycle output for every ticket.</div>
+    </div>
+    <div class="nav">
+      <a class="btn" href="/">Back to dashboard</a>
+      <a class="btn" href="/resolve">Open resolve form</a>
+    </div>
+  </div>
+  <div id="grid" class="grid"></div>
+</main>
+<script>
+const tech=new URLSearchParams(location.search).get('tech')||'tech_demo';
+function esc(s){return String(s??'').replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'})[c]);}
+function verdictClass(v){return v==='approved'?'approved':v==='rejected'?'rejected':'fallback';}
+function lifecycleOutput(t){const signoffs=(t.signoffs||[]).map(s=>`${s.role} · ${s.actor}`).join('\n')||'No signoffs yet.';const history=(t.history||[]).slice(-5).map(h=>`${h.event} · ${h.actor||'system'}${h.role?` · ${h.role}`:''}`).join('\n')||'No lifecycle events yet.';return `<div class="output"><div class="label">Lifecycle output</div><div class="kv"><div><span class="tiny">State</span>${esc(t.state)}</div><div><span class="tiny">Resolution</span>${esc(t.resolution_id||'pending')}</div><div><span class="tiny">Deviation</span>${t.deviation_flag?'yes':'no'}</div><div><span class="tiny">Generation path</span>${esc(t.generation_path||'unknown')}</div></div><div class="draft"><div class="label">Recent lifecycle events</div><pre>${esc(history)}</pre></div><div class="draft"><div class="label">Signoffs</div><pre>${esc(signoffs)}</pre></div></div>`;}
+function makerCheckerOutput(mc){const verdict=mc.verdict||'fallback';return `<div class="reason"><div class="label">Maker-checker output</div><div class="meta ${verdictClass(verdict)}">${esc(verdict)}</div><pre>${esc(mc.reasoning||'No checker reasoning available yet.')}</pre>${mc.maker_draft?`<div class="draft"><div class="label">Rejected maker draft</div><pre>${esc(mc.maker_draft)}</pre></div>`:''}</div>`;}
+function ticketOutput(t, ev){return `<div class="action"><div class="label">Ticket output</div><pre>${esc(t.recommended_action||ev.recommended_action||'')}</pre></div>`;}
+async function load(){const [ticketsRes,eventsRes]=await Promise.all([fetch('/api/tickets'),fetch('/api/events?limit=500')]);const tickets=(await ticketsRes.json()).tickets||[];const events=await eventsRes.json();const ticketEvents=new Map((events||[]).filter(e=>e.event_type==='ticket').map(e=>[e.ticket_id,e]));const grid=document.getElementById('grid');if(!tickets.length){grid.innerHTML='<div class="empty">No lifecycle tickets yet. Generate a maintenance alert first.</div>';return;}grid.innerHTML=tickets.map(t=>{const ev=ticketEvents.get(t.ticket_id)||{};const mc=ev.maker_checker||t.maker_checker||{};const resolveLink=t.state==='in_progress'?`<a class="btn primary" href="/resolve?ticket=${encodeURIComponent(t.ticket_id)}&tech=${encodeURIComponent(tech)}">Resolve ticket</a>`:'';const startBtn=t.state==='acknowledged'?`<button class="btn" onclick="transition('${t.ticket_id}','start')">Start</button>`:'';const ackBtn=t.state==='open'?`<button class="btn" onclick="transition('${t.ticket_id}','acknowledge')">Acknowledge</button>`:'';const ffBtn=t.state==='resolved'?`<button class="btn" onclick="fastForward('${t.ticket_id}')">Demo fast-forward</button>`:'';return `<section class="card"><div class="row"><span class="sev sev-${esc(t.severity)}">${esc(t.severity)}</span><span class="id">${esc(t.ticket_id)}</span><span>${esc(t.unit_id||t.machine_id||'')}</span><span class="state">${esc(t.state)}</span></div><div class="meta">Fault ${esc(t.fault_code)}${t.sop_ref?` · SOP §${esc(t.sop_ref)}`:''}${t.explanation?` · ${esc(t.explanation)}`:''}</div><div class="stack">${ticketOutput(t,ev)}${makerCheckerOutput(mc)}${lifecycleOutput(t)}</div><div class="actions">${ackBtn}${startBtn}${resolveLink}${ffBtn}</div></section>`;}).join('');}
+async function transition(id,action){const r=await fetch(`/api/tickets/${id}/${action}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({actor:tech,role:'technician'})});if(!r.ok){alert((await r.json()).detail||r.statusText);return;}load();}
+async function fastForward(id){await fetch(`/api/tickets/${id}/baseline-relearn`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({actor:tech})});alert('Baseline relearn flagged. Use API verify/signoff flow after required approvals.');load();}
+load();
+</script>
+</body>
+</html>

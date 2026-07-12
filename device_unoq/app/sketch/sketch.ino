@@ -3,9 +3,7 @@
 // buffer at SAMPLE_RATE_HZ; Python on the Linux side fetches 1 s windows via
 // the Bridge RPC ("read_window") and does features/anomaly/networking.
 //
-// Wiring: VCC->3.3V  GND->GND  SDA->SDA  SCL->SCL (dedicated pins on the digital
-// header, next to AREF — NOT A4/A5; verified on hardware July 11, A4/A5 is not
-// the Wire bus on the UNO Q Zephyr core).
+// Wiring (UNO headers): VCC->3.3V  GND->GND  SDA->A4  SCL->A5  (Wire bus).
 // For a Qwiic-cabled sensor use Wire1 instead (Qwiic = I2C4, 3.3 V only).
 
 #include "Arduino_RouterBridge.h"
@@ -52,23 +50,7 @@ String read_window() {
 }
 
 String sensor_status() {
-  if (mpu_ok) return "ok";
-  // Not found at boot: scan the bus live so the log says WHY, and retry the wake
-  // so a reseated jumper recovers without a re-flash.
-  String found;
-  for (uint8_t a = 0x08; a <= 0x77; a++) {
-    Wire.beginTransmission(a);
-    if (Wire.endTransmission(true) == 0) {
-      if (found.length()) found += ",";
-      found += "0x" + String(a, HEX);
-    }
-  }
-  if (found.indexOf("0x68") >= 0) {
-    mpuWake();  // present at the expected address — retry
-    return mpu_ok ? "ok" : "found_0x68_but_wake_failed";
-  }
-  if (found.length()) return "i2c_found:" + found + " expected 0x68 (AD0 strapped high?)";
-  return "i2c_scan_empty: no devices answer (power/wiring/solder joint)";
+  return mpu_ok ? "ok" : "mpu6050_not_found";
 }
 
 void setup() {

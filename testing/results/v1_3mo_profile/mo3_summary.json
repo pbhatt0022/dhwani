@@ -1,0 +1,33 @@
+{
+  "method": "3-month baseline; per-channel hour-of-week profile (seasonally detrended) + per-channel IF; fan anomalous if ANY channel faults (OR); data-driven per-channel cutoffs",
+  "channel_cutoffs": {
+    "power_w": 0.0092,
+    "accel_rms_g": 0.0085,
+    "temp_c": 0.0594,
+    "sound_dba": 0.0054
+  },
+  "fleet": {
+    "n_fans": 200,
+    "healthy": 140,
+    "anomalous": 60
+  },
+  "row_level": {
+    "precision": 0.316,
+    "recall": 0.762,
+    "f1": 0.447,
+    "tp": 111410,
+    "fp": 241326,
+    "fn": 34764,
+    "tn": 4854100,
+    "total_packets": 5241600
+  },
+  "fan_level": {
+    "precision": 0.708,
+    "recall": 0.85,
+    "f1": 0.773,
+    "tp": 51,
+    "fp": 21,
+    "fn": 9,
+    "tn": 119
+  }
+}

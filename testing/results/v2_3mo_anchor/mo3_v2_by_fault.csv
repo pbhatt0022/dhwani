@@ -1,0 +1,10 @@
+fault_type,n_fans,detected,detection_rate
+intermittent_stall (sparse short multi-factor dropouts),5.0,2.0,0.4
+overheat_cooling_fault (temp decouples from load),5.0,4.0,0.8
+sensor_drift_temp (sudden calibration step + ramp),5.0,4.0,0.8
+"bearing_wear (gradual, correlated 4-factor creep)",9.0,9.0,1.0
+"efficiency_loss (whole-week slow power creep, single-factor)",9.0,9.0,1.0
+cascading_fault (imbalance -> bearing -> thermal),5.0,5.0,1.0
+electrical_fault (erratic power variance + drift),11.0,11.0,1.0
+belt_slip_load_dependent (only under high duty),6.0,6.0,1.0
+"rotor_imbalance (step change, vib+sound dominant)",5.0,5.0,1.0

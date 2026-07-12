@@ -1,0 +1,201 @@
+fan_id,file,region,duty,unit_scale,fan_label,fault_type,difficulty,anomalous_rows,total_rows,fault_start_idx
+0,fan_000_chennai_coastal.csv,chennai_coastal,commercial,1.076,healthy,none,-,0,26208,-1
+1,fan_001_delhi_continental.csv,delhi_continental,commercial,0.811,healthy,none,-,0,26208,-1
+2,fan_002_bengaluru_plateau.csv,bengaluru_plateau,industrial,1.037,healthy,none,-,0,26208,-1
+3,fan_003_mumbai_humid.csv,mumbai_humid,commercial,1.203,healthy,none,-,0,26208,-1
+4,fan_004_reykjavik_cold.csv,reykjavik_cold,industrial,1.121,healthy,none,-,0,26208,-1
+5,fan_005_phoenix_arid.csv,phoenix_arid,industrial,0.944,healthy,none,-,0,26208,-1
+6,fan_006_singapore_tropical.csv,singapore_tropical,industrial,0.931,healthy,none,-,0,26208,-1
+7,fan_007_moscow_winter.csv,moscow_winter,commercial,1.144,healthy,none,-,0,26208,-1
+8,fan_008_chennai_coastal.csv,chennai_coastal,commercial,1.221,anomalous,electrical_fault (erratic power variance + drift),EASY-MEDIUM,2716,26208,22176
+9,fan_009_delhi_continental.csv,delhi_continental,commercial,1.058,healthy,none,-,0,26208,-1
+10,fan_010_bengaluru_plateau.csv,bengaluru_plateau,industrial,0.756,healthy,none,-,0,26208,-1
+11,fan_011_mumbai_humid.csv,mumbai_humid,commercial,0.861,anomalous,"efficiency_loss (whole-week slow power creep, single-factor)",VERY HARD,4032,26208,22176
+12,fan_012_reykjavik_cold.csv,reykjavik_cold,industrial,1.166,anomalous,electrical_fault (erratic power variance + drift),EASY-MEDIUM,1331,26208,22176
+13,fan_013_phoenix_arid.csv,phoenix_arid,industrial,1.113,healthy,none,-,0,26208,-1
+14,fan_014_singapore_tropical.csv,singapore_tropical,industrial,1.092,anomalous,overheat_cooling_fault (temp decouples from load),MEDIUM,2604,26208,22176
+15,fan_015_moscow_winter.csv,moscow_winter,commercial,0.905,anomalous,cascading_fault (imbalance -> bearing -> thermal),MEDIUM-HARD,2496,26208,22176
+16,fan_016_chennai_coastal.csv,chennai_coastal,commercial,1.044,healthy,none,-,0,26208,-1
+17,fan_017_delhi_continental.csv,delhi_continental,commercial,0.912,healthy,none,-,0,26208,-1
+18,fan_018_bengaluru_plateau.csv,bengaluru_plateau,industrial,0.937,healthy,none,-,0,26208,-1
+19,fan_019_mumbai_humid.csv,mumbai_humid,commercial,1.055,healthy,none,-,0,26208,-1
+20,fan_020_reykjavik_cold.csv,reykjavik_cold,industrial,1.03,anomalous,"bearing_wear (gradual, correlated 4-factor creep)",HARD,3179,26208,22176
+21,fan_021_phoenix_arid.csv,phoenix_arid,industrial,1.222,healthy,none,-,0,26208,-1
+22,fan_022_singapore_tropical.csv,singapore_tropical,industrial,0.774,healthy,none,-,0,26208,-1
+23,fan_023_moscow_winter.csv,moscow_winter,commercial,1.212,healthy,none,-,0,26208,-1
+24,fan_024_chennai_coastal.csv,chennai_coastal,commercial,0.957,healthy,none,-,0,26208,-1
+25,fan_025_delhi_continental.csv,delhi_continental,commercial,0.992,healthy,none,-,0,26208,-1
+26,fan_026_bengaluru_plateau.csv,bengaluru_plateau,industrial,1.04,healthy,none,-,0,26208,-1
+27,fan_027_mumbai_humid.csv,mumbai_humid,commercial,0.94,healthy,none,-,0,26208,-1
+28,fan_028_reykjavik_cold.csv,reykjavik_cold,industrial,0.877,healthy,none,-,0,26208,-1
+29,fan_029_phoenix_arid.csv,phoenix_arid,industrial,1.169,anomalous,intermittent_stall (sparse short multi-factor dropouts),HARD,33,26208,22176
+30,fan_030_singapore_tropical.csv,singapore_tropical,industrial,0.996,anomalous,"efficiency_loss (whole-week slow power creep, single-factor)",VERY HARD,4032,26208,22176
+31,fan_031_moscow_winter.csv,moscow_winter,commercial,1.197,healthy,none,-,0,26208,-1
+32,fan_032_chennai_coastal.csv,chennai_coastal,commercial,0.857,healthy,none,-,0,26208,-1
+33,fan_033_delhi_continental.csv,delhi_continental,commercial,1.153,healthy,none,-,0,26208,-1
+34,fan_034_bengaluru_plateau.csv,bengaluru_plateau,industrial,1.143,healthy,none,-,0,26208,-1
+35,fan_035_mumbai_humid.csv,mumbai_humid,commercial,0.959,healthy,none,-,0,26208,-1
+36,fan_036_reykjavik_cold.csv,reykjavik_cold,industrial,1.21,healthy,none,-,0,26208,-1
+37,fan_037_phoenix_arid.csv,phoenix_arid,industrial,1.118,anomalous,"rotor_imbalance (step change, vib+sound dominant)",MEDIUM,1408,26208,22176
+38,fan_038_singapore_tropical.csv,singapore_tropical,industrial,0.967,healthy,none,-,0,26208,-1
+39,fan_039_moscow_winter.csv,moscow_winter,commercial,1.249,anomalous,"efficiency_loss (whole-week slow power creep, single-factor)",VERY HARD,4032,26208,22176
+40,fan_040_chennai_coastal.csv,chennai_coastal,commercial,0.908,healthy,none,-,0,26208,-1
+41,fan_041_delhi_continental.csv,delhi_continental,commercial,1.116,healthy,none,-,0,26208,-1
+42,fan_042_bengaluru_plateau.csv,bengaluru_plateau,industrial,0.772,healthy,none,-,0,26208,-1
+43,fan_043_mumbai_humid.csv,mumbai_humid,commercial,1.058,healthy,none,-,0,26208,-1
+44,fan_044_reykjavik_cold.csv,reykjavik_cold,industrial,1.035,healthy,none,-,0,26208,-1
+45,fan_045_phoenix_arid.csv,phoenix_arid,industrial,0.853,healthy,none,-,0,26208,-1
+46,fan_046_singapore_tropical.csv,singapore_tropical,industrial,1.038,healthy,none,-,0,26208,-1
+47,fan_047_moscow_winter.csv,moscow_winter,commercial,0.936,healthy,none,-,0,26208,-1
+48,fan_048_chennai_coastal.csv,chennai_coastal,commercial,0.892,healthy,none,-,0,26208,-1
+49,fan_049_delhi_continental.csv,delhi_continental,commercial,1.05,anomalous,"bearing_wear (gradual, correlated 4-factor creep)",HARD,2629,26208,22176
+50,fan_050_bengaluru_plateau.csv,bengaluru_plateau,industrial,1.243,healthy,none,-,0,26208,-1
+51,fan_051_mumbai_humid.csv,mumbai_humid,commercial,0.87,healthy,none,-,0,26208,-1
+52,fan_052_reykjavik_cold.csv,reykjavik_cold,industrial,1.021,healthy,none,-,0,26208,-1
+53,fan_053_phoenix_arid.csv,phoenix_arid,industrial,1.115,healthy,none,-,0,26208,-1
+54,fan_054_singapore_tropical.csv,singapore_tropical,industrial,1.087,healthy,none,-,0,26208,-1
+55,fan_055_moscow_winter.csv,moscow_winter,commercial,1.222,healthy,none,-,0,26208,-1
+56,fan_056_chennai_coastal.csv,chennai_coastal,commercial,1.003,healthy,none,-,0,26208,-1
+57,fan_057_delhi_continental.csv,delhi_continental,commercial,1.167,healthy,none,-,0,26208,-1
+58,fan_058_bengaluru_plateau.csv,bengaluru_plateau,industrial,1.222,healthy,none,-,0,26208,-1
+59,fan_059_mumbai_humid.csv,mumbai_humid,commercial,0.83,healthy,none,-,0,26208,-1
+60,fan_060_reykjavik_cold.csv,reykjavik_cold,industrial,0.906,anomalous,sensor_drift_temp (sudden calibration step + ramp),-,2827,26208,22176
+61,fan_061_phoenix_arid.csv,phoenix_arid,industrial,1.169,healthy,none,-,0,26208,-1
+62,fan_062_singapore_tropical.csv,singapore_tropical,industrial,1.069,anomalous,"efficiency_loss (whole-week slow power creep, single-factor)",VERY HARD,4032,26208,22176
+63,fan_063_moscow_winter.csv,moscow_winter,commercial,1.241,anomalous,electrical_fault (erratic power variance + drift),EASY-MEDIUM,1961,26208,22176
+64,fan_064_chennai_coastal.csv,chennai_coastal,commercial,1.074,healthy,none,-,0,26208,-1
+65,fan_065_delhi_continental.csv,delhi_continental,commercial,1.178,anomalous,"bearing_wear (gradual, correlated 4-factor creep)",HARD,2679,26208,22176
+66,fan_066_bengaluru_plateau.csv,bengaluru_plateau,industrial,1.022,healthy,none,-,0,26208,-1
+67,fan_067_mumbai_humid.csv,mumbai_humid,commercial,1.215,anomalous,intermittent_stall (sparse short multi-factor dropouts),HARD,48,26208,22176
+68,fan_068_reykjavik_cold.csv,reykjavik_cold,industrial,0.827,healthy,none,-,0,26208,-1
+69,fan_069_phoenix_arid.csv,phoenix_arid,industrial,0.808,healthy,none,-,0,26208,-1
+70,fan_070_singapore_tropical.csv,singapore_tropical,industrial,0.785,anomalous,belt_slip_load_dependent (only under high duty),HARD,815,26208,22176
+71,fan_071_moscow_winter.csv,moscow_winter,commercial,1.114,healthy,none,-,0,26208,-1
+72,fan_072_chennai_coastal.csv,chennai_coastal,commercial,1.101,anomalous,"bearing_wear (gradual, correlated 4-factor creep)",HARD,3513,26208,22176
+73,fan_073_delhi_continental.csv,delhi_continental,commercial,0.836,healthy,none,-,0,26208,-1
+74,fan_074_bengaluru_plateau.csv,bengaluru_plateau,industrial,1.188,healthy,none,-,0,26208,-1
+75,fan_075_mumbai_humid.csv,mumbai_humid,commercial,1.215,anomalous,cascading_fault (imbalance -> bearing -> thermal),MEDIUM-HARD,3032,26208,22176
+76,fan_076_reykjavik_cold.csv,reykjavik_cold,industrial,1.228,healthy,none,-,0,26208,-1
+77,fan_077_phoenix_arid.csv,phoenix_arid,industrial,1.177,anomalous,electrical_fault (erratic power variance + drift),EASY-MEDIUM,1277,26208,22176
+78,fan_078_singapore_tropical.csv,singapore_tropical,industrial,1.066,healthy,none,-,0,26208,-1
+79,fan_079_moscow_winter.csv,moscow_winter,commercial,1.163,anomalous,belt_slip_load_dependent (only under high duty),HARD,1200,26208,22176
+80,fan_080_chennai_coastal.csv,chennai_coastal,commercial,1.091,anomalous,electrical_fault (erratic power variance + drift),EASY-MEDIUM,1690,26208,22176
+81,fan_081_delhi_continental.csv,delhi_continental,commercial,1.143,healthy,none,-,0,26208,-1
+82,fan_082_bengaluru_plateau.csv,bengaluru_plateau,industrial,1.176,healthy,none,-,0,26208,-1
+83,fan_083_mumbai_humid.csv,mumbai_humid,commercial,0.753,anomalous,cascading_fault (imbalance -> bearing -> thermal),MEDIUM-HARD,2972,26208,22176
+84,fan_084_reykjavik_cold.csv,reykjavik_cold,industrial,0.781,healthy,none,-,0,26208,-1
+85,fan_085_phoenix_arid.csv,phoenix_arid,industrial,1.08,healthy,none,-,0,26208,-1
+86,fan_086_singapore_tropical.csv,singapore_tropical,industrial,0.942,healthy,none,-,0,26208,-1
+87,fan_087_moscow_winter.csv,moscow_winter,commercial,0.977,healthy,none,-,0,26208,-1
+88,fan_088_chennai_coastal.csv,chennai_coastal,commercial,1.073,healthy,none,-,0,26208,-1
+89,fan_089_delhi_continental.csv,delhi_continental,commercial,0.821,healthy,none,-,0,26208,-1
+90,fan_090_bengaluru_plateau.csv,bengaluru_plateau,industrial,1.238,anomalous,"bearing_wear (gradual, correlated 4-factor creep)",HARD,3966,26208,22176
+91,fan_091_mumbai_humid.csv,mumbai_humid,commercial,1.234,healthy,none,-,0,26208,-1
+92,fan_092_reykjavik_cold.csv,reykjavik_cold,industrial,1.024,anomalous,electrical_fault (erratic power variance + drift),EASY-MEDIUM,2009,26208,22176
+93,fan_093_phoenix_arid.csv,phoenix_arid,industrial,0.814,anomalous,"bearing_wear (gradual, correlated 4-factor creep)",HARD,2468,26208,22176
+94,fan_094_singapore_tropical.csv,singapore_tropical,industrial,1.179,healthy,none,-,0,26208,-1
+95,fan_095_moscow_winter.csv,moscow_winter,commercial,1.037,healthy,none,-,0,26208,-1
+96,fan_096_chennai_coastal.csv,chennai_coastal,commercial,0.958,anomalous,"bearing_wear (gradual, correlated 4-factor creep)",HARD,3440,26208,22176
+97,fan_097_delhi_continental.csv,delhi_continental,commercial,1.084,anomalous,sensor_drift_temp (sudden calibration step + ramp),-,3483,26208,22176
+98,fan_098_bengaluru_plateau.csv,bengaluru_plateau,industrial,1.118,healthy,none,-,0,26208,-1
+99,fan_099_mumbai_humid.csv,mumbai_humid,commercial,0.761,healthy,none,-,0,26208,-1
+100,fan_100_reykjavik_cold.csv,reykjavik_cold,industrial,0.957,healthy,none,-,0,26208,-1
+101,fan_101_phoenix_arid.csv,phoenix_arid,industrial,1.146,healthy,none,-,0,26208,-1
+102,fan_102_singapore_tropical.csv,singapore_tropical,industrial,1.05,healthy,none,-,0,26208,-1
+103,fan_103_moscow_winter.csv,moscow_winter,commercial,1.15,anomalous,sensor_drift_temp (sudden calibration step + ramp),-,3223,26208,22176
+104,fan_104_chennai_coastal.csv,chennai_coastal,commercial,1.245,healthy,none,-,0,26208,-1
+105,fan_105_delhi_continental.csv,delhi_continental,commercial,1.069,healthy,none,-,0,26208,-1
+106,fan_106_bengaluru_plateau.csv,bengaluru_plateau,industrial,0.791,anomalous,cascading_fault (imbalance -> bearing -> thermal),MEDIUM-HARD,2899,26208,22176
+107,fan_107_mumbai_humid.csv,mumbai_humid,commercial,0.752,anomalous,cascading_fault (imbalance -> bearing -> thermal),MEDIUM-HARD,3704,26208,22176
+108,fan_108_reykjavik_cold.csv,reykjavik_cold,industrial,0.996,healthy,none,-,0,26208,-1
+109,fan_109_phoenix_arid.csv,phoenix_arid,industrial,0.859,anomalous,electrical_fault (erratic power variance + drift),EASY-MEDIUM,2102,26208,22176
+110,fan_110_singapore_tropical.csv,singapore_tropical,industrial,1.218,healthy,none,-,0,26208,-1
+111,fan_111_moscow_winter.csv,moscow_winter,commercial,1.042,anomalous,"efficiency_loss (whole-week slow power creep, single-factor)",VERY HARD,4032,26208,22176
+112,fan_112_chennai_coastal.csv,chennai_coastal,commercial,0.906,anomalous,intermittent_stall (sparse short multi-factor dropouts),HARD,31,26208,22176
+113,fan_113_delhi_continental.csv,delhi_continental,commercial,0.819,anomalous,electrical_fault (erratic power variance + drift),EASY-MEDIUM,2702,26208,22176
+114,fan_114_bengaluru_plateau.csv,bengaluru_plateau,industrial,0.882,healthy,none,-,0,26208,-1
+115,fan_115_mumbai_humid.csv,mumbai_humid,commercial,1.235,healthy,none,-,0,26208,-1
+116,fan_116_reykjavik_cold.csv,reykjavik_cold,industrial,1.155,healthy,none,-,0,26208,-1
+117,fan_117_phoenix_arid.csv,phoenix_arid,industrial,1.027,anomalous,"rotor_imbalance (step change, vib+sound dominant)",MEDIUM,2756,26208,22176
+118,fan_118_singapore_tropical.csv,singapore_tropical,industrial,0.984,healthy,none,-,0,26208,-1
+119,fan_119_moscow_winter.csv,moscow_winter,commercial,0.786,healthy,none,-,0,26208,-1
+120,fan_120_chennai_coastal.csv,chennai_coastal,commercial,1.153,healthy,none,-,0,26208,-1
+121,fan_121_delhi_continental.csv,delhi_continental,commercial,0.787,healthy,none,-,0,26208,-1
+122,fan_122_bengaluru_plateau.csv,bengaluru_plateau,industrial,0.981,anomalous,"efficiency_loss (whole-week slow power creep, single-factor)",VERY HARD,4032,26208,22176
+123,fan_123_mumbai_humid.csv,mumbai_humid,commercial,1.108,healthy,none,-,0,26208,-1
+124,fan_124_reykjavik_cold.csv,reykjavik_cold,industrial,0.808,healthy,none,-,0,26208,-1
+125,fan_125_phoenix_arid.csv,phoenix_arid,industrial,0.885,anomalous,overheat_cooling_fault (temp decouples from load),MEDIUM,2206,26208,22176
+126,fan_126_singapore_tropical.csv,singapore_tropical,industrial,0.988,healthy,none,-,0,26208,-1
+127,fan_127_moscow_winter.csv,moscow_winter,commercial,1.144,healthy,none,-,0,26208,-1
+128,fan_128_chennai_coastal.csv,chennai_coastal,commercial,0.801,anomalous,"bearing_wear (gradual, correlated 4-factor creep)",HARD,3134,26208,22176
+129,fan_129_delhi_continental.csv,delhi_continental,commercial,0.835,healthy,none,-,0,26208,-1
+130,fan_130_bengaluru_plateau.csv,bengaluru_plateau,industrial,0.784,healthy,none,-,0,26208,-1
+131,fan_131_mumbai_humid.csv,mumbai_humid,commercial,1.21,healthy,none,-,0,26208,-1
+132,fan_132_reykjavik_cold.csv,reykjavik_cold,industrial,1.032,healthy,none,-,0,26208,-1
+133,fan_133_phoenix_arid.csv,phoenix_arid,industrial,1.204,anomalous,belt_slip_load_dependent (only under high duty),HARD,1071,26208,22176
+134,fan_134_singapore_tropical.csv,singapore_tropical,industrial,0.993,healthy,none,-,0,26208,-1
+135,fan_135_moscow_winter.csv,moscow_winter,commercial,1.13,healthy,none,-,0,26208,-1
+136,fan_136_chennai_coastal.csv,chennai_coastal,commercial,1.209,anomalous,electrical_fault (erratic power variance + drift),EASY-MEDIUM,1734,26208,22176
+137,fan_137_delhi_continental.csv,delhi_continental,commercial,1.038,anomalous,"rotor_imbalance (step change, vib+sound dominant)",MEDIUM,2098,26208,22176
+138,fan_138_bengaluru_plateau.csv,bengaluru_plateau,industrial,1.143,anomalous,sensor_drift_temp (sudden calibration step + ramp),-,3754,26208,22176
+139,fan_139_mumbai_humid.csv,mumbai_humid,commercial,0.833,healthy,none,-,0,26208,-1
+140,fan_140_reykjavik_cold.csv,reykjavik_cold,industrial,1.226,healthy,none,-,0,26208,-1
+141,fan_141_phoenix_arid.csv,phoenix_arid,industrial,0.759,healthy,none,-,0,26208,-1
+142,fan_142_singapore_tropical.csv,singapore_tropical,industrial,0.86,healthy,none,-,0,26208,-1
+143,fan_143_moscow_winter.csv,moscow_winter,commercial,1.024,healthy,none,-,0,26208,-1
+144,fan_144_chennai_coastal.csv,chennai_coastal,commercial,0.877,healthy,none,-,0,26208,-1
+145,fan_145_delhi_continental.csv,delhi_continental,commercial,0.798,anomalous,electrical_fault (erratic power variance + drift),EASY-MEDIUM,1915,26208,22176
+146,fan_146_bengaluru_plateau.csv,bengaluru_plateau,industrial,0.993,anomalous,overheat_cooling_fault (temp decouples from load),MEDIUM,2811,26208,22176
+147,fan_147_mumbai_humid.csv,mumbai_humid,commercial,1.016,anomalous,"rotor_imbalance (step change, vib+sound dominant)",MEDIUM,1360,26208,22176
+148,fan_148_reykjavik_cold.csv,reykjavik_cold,industrial,1.236,anomalous,"efficiency_loss (whole-week slow power creep, single-factor)",VERY HARD,4032,26208,22176
+149,fan_149_phoenix_arid.csv,phoenix_arid,industrial,1.08,healthy,none,-,0,26208,-1
+150,fan_150_singapore_tropical.csv,singapore_tropical,industrial,1.003,healthy,none,-,0,26208,-1
+151,fan_151_moscow_winter.csv,moscow_winter,commercial,1.182,anomalous,"rotor_imbalance (step change, vib+sound dominant)",MEDIUM,2154,26208,22176
+152,fan_152_chennai_coastal.csv,chennai_coastal,commercial,0.767,healthy,none,-,0,26208,-1
+153,fan_153_delhi_continental.csv,delhi_continental,commercial,1.191,healthy,none,-,0,26208,-1
+154,fan_154_bengaluru_plateau.csv,bengaluru_plateau,industrial,1.217,healthy,none,-,0,26208,-1
+155,fan_155_mumbai_humid.csv,mumbai_humid,commercial,1.149,anomalous,electrical_fault (erratic power variance + drift),EASY-MEDIUM,1448,26208,22176
+156,fan_156_reykjavik_cold.csv,reykjavik_cold,industrial,1.087,healthy,none,-,0,26208,-1
+157,fan_157_phoenix_arid.csv,phoenix_arid,industrial,1.073,healthy,none,-,0,26208,-1
+158,fan_158_singapore_tropical.csv,singapore_tropical,industrial,1.245,healthy,none,-,0,26208,-1
+159,fan_159_moscow_winter.csv,moscow_winter,commercial,0.923,healthy,none,-,0,26208,-1
+160,fan_160_chennai_coastal.csv,chennai_coastal,commercial,1.14,anomalous,"efficiency_loss (whole-week slow power creep, single-factor)",VERY HARD,4032,26208,22176
+161,fan_161_delhi_continental.csv,delhi_continental,commercial,1.018,healthy,none,-,0,26208,-1
+162,fan_162_bengaluru_plateau.csv,bengaluru_plateau,industrial,1.204,healthy,none,-,0,26208,-1
+163,fan_163_mumbai_humid.csv,mumbai_humid,commercial,1.181,healthy,none,-,0,26208,-1
+164,fan_164_reykjavik_cold.csv,reykjavik_cold,industrial,0.888,healthy,none,-,0,26208,-1
+165,fan_165_phoenix_arid.csv,phoenix_arid,industrial,1.227,healthy,none,-,0,26208,-1
+166,fan_166_singapore_tropical.csv,singapore_tropical,industrial,0.893,healthy,none,-,0,26208,-1
+167,fan_167_moscow_winter.csv,moscow_winter,commercial,1.111,anomalous,sensor_drift_temp (sudden calibration step + ramp),-,3496,26208,22176
+168,fan_168_chennai_coastal.csv,chennai_coastal,commercial,0.973,healthy,none,-,0,26208,-1
+169,fan_169_delhi_continental.csv,delhi_continental,commercial,1.036,healthy,none,-,0,26208,-1
+170,fan_170_bengaluru_plateau.csv,bengaluru_plateau,industrial,1.075,healthy,none,-,0,26208,-1
+171,fan_171_mumbai_humid.csv,mumbai_humid,commercial,0.797,healthy,none,-,0,26208,-1
+172,fan_172_reykjavik_cold.csv,reykjavik_cold,industrial,1.205,healthy,none,-,0,26208,-1
+173,fan_173_phoenix_arid.csv,phoenix_arid,industrial,1.21,healthy,none,-,0,26208,-1
+174,fan_174_singapore_tropical.csv,singapore_tropical,industrial,1.179,healthy,none,-,0,26208,-1
+175,fan_175_moscow_winter.csv,moscow_winter,commercial,1.24,healthy,none,-,0,26208,-1
+176,fan_176_chennai_coastal.csv,chennai_coastal,commercial,1.094,anomalous,belt_slip_load_dependent (only under high duty),HARD,1130,26208,22176
+177,fan_177_delhi_continental.csv,delhi_continental,commercial,1.195,healthy,none,-,0,26208,-1
+178,fan_178_bengaluru_plateau.csv,bengaluru_plateau,industrial,0.977,healthy,none,-,0,26208,-1
+179,fan_179_mumbai_humid.csv,mumbai_humid,commercial,0.939,healthy,none,-,0,26208,-1
+180,fan_180_reykjavik_cold.csv,reykjavik_cold,industrial,1.193,anomalous,"bearing_wear (gradual, correlated 4-factor creep)",HARD,3287,26208,22176
+181,fan_181_phoenix_arid.csv,phoenix_arid,industrial,1.02,healthy,none,-,0,26208,-1
+182,fan_182_singapore_tropical.csv,singapore_tropical,industrial,1.051,anomalous,"efficiency_loss (whole-week slow power creep, single-factor)",VERY HARD,4032,26208,22176
+183,fan_183_moscow_winter.csv,moscow_winter,commercial,1.086,healthy,none,-,0,26208,-1
+184,fan_184_chennai_coastal.csv,chennai_coastal,commercial,0.998,anomalous,intermittent_stall (sparse short multi-factor dropouts),HARD,42,26208,22176
+185,fan_185_delhi_continental.csv,delhi_continental,commercial,1.081,anomalous,belt_slip_load_dependent (only under high duty),HARD,960,26208,22176
+186,fan_186_bengaluru_plateau.csv,bengaluru_plateau,industrial,1.191,healthy,none,-,0,26208,-1
+187,fan_187_mumbai_humid.csv,mumbai_humid,commercial,0.754,healthy,none,-,0,26208,-1
+188,fan_188_reykjavik_cold.csv,reykjavik_cold,industrial,1.024,anomalous,intermittent_stall (sparse short multi-factor dropouts),HARD,33,26208,22176
+189,fan_189_phoenix_arid.csv,phoenix_arid,industrial,1.04,anomalous,belt_slip_load_dependent (only under high duty),HARD,833,26208,22176
+190,fan_190_singapore_tropical.csv,singapore_tropical,industrial,0.797,healthy,none,-,0,26208,-1
+191,fan_191_moscow_winter.csv,moscow_winter,commercial,1.15,healthy,none,-,0,26208,-1
+192,fan_192_chennai_coastal.csv,chennai_coastal,commercial,0.999,healthy,none,-,0,26208,-1
+193,fan_193_delhi_continental.csv,delhi_continental,commercial,1.164,healthy,none,-,0,26208,-1
+194,fan_194_bengaluru_plateau.csv,bengaluru_plateau,industrial,0.989,healthy,none,-,0,26208,-1
+195,fan_195_mumbai_humid.csv,mumbai_humid,commercial,0.956,healthy,none,-,0,26208,-1
+196,fan_196_reykjavik_cold.csv,reykjavik_cold,industrial,0.758,healthy,none,-,0,26208,-1
+197,fan_197_phoenix_arid.csv,phoenix_arid,industrial,1.08,anomalous,overheat_cooling_fault (temp decouples from load),MEDIUM,1661,26208,22176
+198,fan_198_singapore_tropical.csv,singapore_tropical,industrial,0.86,anomalous,overheat_cooling_fault (temp decouples from load),MEDIUM,3566,26208,22176
+199,fan_199_moscow_winter.csv,moscow_winter,commercial,0.793,healthy,none,-,0,26208,-1
