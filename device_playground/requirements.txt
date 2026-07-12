@@ -1,0 +1,10 @@
+# Heat/sound/power node - Isolation Forest + rolling baseline (live detection).
+# scikit-learn ships win_arm64 wheels for the Snapdragon AI PC (Py 3.13), so
+# --only-binary :all: installs with no compiler, same as the rest of the repo.
+numpy>=2.0
+scikit-learn>=1.3
+joblib>=1.3
+
+# pyserial only needed for live Circuit Playground hardware; on any laptop the
+# simulator runs without it (sensor_reader.py falls back automatically).
+pyserial>=3.5

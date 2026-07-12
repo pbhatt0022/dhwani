@@ -1,0 +1,90 @@
+[
+  {
+    "fan": "fan_000_chennai_coastal.csv",
+    "verdict": "HEALTHY",
+    "faulted_channels": [],
+    "spike_events": 0,
+    "channel_flag_rates": {
+      "power_w": 0.0066,
+      "accel_rms_g": 0.0024,
+      "temp_c": 0.0292,
+      "sound_dba": 0.0061
+    },
+    "first_alert_day": null,
+    "days_of_data": 91,
+    "latest_health": {
+      "power_w": 0.6,
+      "accel_rms_g": 0.69,
+      "temp_c": 0.76,
+      "sound_dba": 0.64
+    },
+    "alert_thresholds": {
+      "power_w": 0.76,
+      "accel_rms_g": 0.82,
+      "temp_c": 1.75,
+      "sound_dba": 0.71
+    },
+    "maintenance": "not within 14-day horizon",
+    "days_to_maintenance": null
+  },
+  {
+    "fan": "fan_020_reykjavik_cold.csv",
+    "verdict": "ANOMALOUS",
+    "faulted_channels": [
+      "power_w",
+      "accel_rms_g",
+      "sound_dba"
+    ],
+    "spike_events": 0,
+    "channel_flag_rates": {
+      "power_w": 0.122,
+      "accel_rms_g": 0.1224,
+      "temp_c": 0.0286,
+      "sound_dba": 0.1095
+    },
+    "first_alert_day": 79,
+    "days_of_data": 91,
+    "latest_health": {
+      "power_w": 0.63,
+      "accel_rms_g": 0.58,
+      "temp_c": 0.7,
+      "sound_dba": 0.59
+    },
+    "alert_thresholds": {
+      "power_w": 0.76,
+      "accel_rms_g": 0.82,
+      "temp_c": 1.75,
+      "sound_dba": 0.71
+    },
+    "maintenance": "NOW (currently alerting)",
+    "days_to_maintenance": 0
+  },
+  {
+    "fan": "fan_112_chennai_coastal.csv",
+    "verdict": "ANOMALOUS",
+    "faulted_channels": [],
+    "spike_events": 15,
+    "channel_flag_rates": {
+      "power_w": 0.0029,
+      "accel_rms_g": 0.0023,
+      "temp_c": 0.0617,
+      "sound_dba": 0.0038
+    },
+    "first_alert_day": 78,
+    "days_of_data": 91,
+    "latest_health": {
+      "power_w": 0.65,
+      "accel_rms_g": 0.79,
+      "temp_c": 0.53,
+      "sound_dba": 0.67
+    },
+    "alert_thresholds": {
+      "power_w": 0.76,
+      "accel_rms_g": 0.82,
+      "temp_c": 1.75,
+      "sound_dba": 0.71
+    },
+    "maintenance": "NOW (currently alerting)",
+    "days_to_maintenance": 0
+  }
+]

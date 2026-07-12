@@ -1,0 +1,5 @@
+# Unified install entrypoint for the Dhwani codebase.
+# Device-specific files stay separate so hardware installs can stay lean.
+-r pc_orchestrator/requirements.txt
+-r device_unoq/requirements.txt
+-r device_playground/requirements.txt

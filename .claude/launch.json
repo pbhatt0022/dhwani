@@ -3,9 +3,9 @@
   "configurations": [
     {
       "name": "dhwani",
-      "runtimeExecutable": "cmd",
-      "runtimeArgs": ["/c", ".venv\\Scripts\\python.exe -m uvicorn pc_orchestrator.api_server:app --host 127.0.0.1 --port %PORT%"],
-      "autoPort": true
+      "runtimeExecutable": ".venv\\Scripts\\python.exe",
+      "runtimeArgs": ["-m", "uvicorn", "pc_orchestrator.api_server:app", "--host", "0.0.0.0", "--port", "8000"],
+      "port": 8000
     }
   ]
 }

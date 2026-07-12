@@ -132,9 +132,7 @@ Policy event:
 ```
 
 Alerts additionally produce a `ticket` event (`ticket_id`, `severity`,
-`recommended_action`, `sop_reference`) — the action is chosen from the demo
-maintenance SOP ([demo_sop.md](demo_sop.md)) by severity; an optional SLM/NPU hook
-may rewrite the wording but never the policy. All events land in an append-only JSONL log
+`recommended_action`). All events land in an append-only JSONL log
 (`pc_orchestrator/events.jsonl`) that survives restarts, and stream to the
 dashboard over WebSocket.
 

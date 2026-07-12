@@ -4,34 +4,145 @@ Run from the repo root:
     uvicorn pc_orchestrator.api_server:app --host 0.0.0.0 --port 8000
 """
 import asyncio
+import os
+import tempfile
 import time
 from datetime import datetime
 from pathlib import Path
 
 from fastapi import FastAPI, Request, WebSocket, WebSocketDisconnect
-from fastapi.responses import Response
+from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from . import event_store, fusion_engine, pc_vision_fallback, placement_policy, ticket_generator
+from . import grounded_agent, slm_agent, voice_alerts
+
+try:
+    from . import csv_analysis, fleet_stream
+    PM_IMPORT_ERROR = None
+except Exception as exc:
+    csv_analysis = None
+    fleet_stream = None
+    PM_IMPORT_ERROR = exc
+
+
+def _load_env_file():
+    """Load KEY=VALUE pairs from a repo-root .env (if present) so secrets like
+    SARVAM_API_KEY never need to live in the shell profile or the code.
+    Real environment variables win over .env values."""
+    env_path = Path(__file__).resolve().parent.parent / ".env"
+    if not env_path.exists():
+        return
+    for line in env_path.read_text().splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        k, _, v = line.partition("=")
+        os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+
+
+_load_env_file()
 
 VISION_TIMEOUT_S = 8.0
 WINDOWS_TO_FULL_PERSISTENCE = 3  # consecutive anomaly windows until persistence_score = 1.0
+# default regional language for spoken alerts; switchable at runtime via POST /api/language
+ALERT_LANGUAGE = os.environ.get("ALERT_LANGUAGE", "ta")
+FAN_IDS = tuple(f"fan_{i:02d}" for i in range(1, 9))  # the canonical floor fleet
 
 app = FastAPI(title="Dhwani")
 
 state = {
     "placement": "phone",
+    "language": ALERT_LANGUAGE,   # current alert language (see /api/language)
     "phone": {"battery": 100, "battery_source": "unknown", "last_seen": 0.0},
     "uno_q": {"last_seen": 0.0},
+    "playground": {"last_seen": 0.0},
     "consecutive_anomalies": {},  # machine_id -> count
     "pending": {},                # event_id -> sensor event awaiting visual confirmation
+    "vib_score": {},              # machine_id -> latest vibration anomaly score
+    "vib_event": {},              # machine_id -> latest vibration event
+    "hsp_score": {},              # machine_id -> latest heat/sound/power anomaly score
+    "hsp_event": {},              # machine_id -> latest heat/sound/power event (for context)
+    "fusion": {},                 # machine_id -> latest fusion result
+    "last_voice": {},             # machine_id -> latest voice_alert event
+    "fleet_ready": False,         # workflow-fleet PM analysis warmed up
+    "fleet_error": None,
 }
+STREAM_INTERVAL_S = float(os.environ.get("DHWANI_STREAM_INTERVAL", "1.0"))
 dash_clients = set()
 phone_clients = set()
+
+# SOP grounding layer (sop_rag + grounded_agent), filled in at startup.
+# Needs no extra deps: sop_rag uses a pure-Python store. Only an unexpected
+# failure (e.g. the SOP file missing) leaves this empty - then tickets use the
+# template path and /api/ask reports
+# grounding_unavailable.
+grounding = {"index": None, "appendix": None}
+
+
+def _load_grounding_blocking():
+    sop_path = Path(__file__).resolve().parent.parent / "docs" / "SOP_EDGE_BLR_01.md"
+    try:
+        from . import sop_rag
+        index, appendix = sop_rag.load_grounding(
+            str(sop_path), persist_dir=str(sop_path.parent.parent / "chroma_sop"))
+        grounding.update(index=index, appendix=appendix)
+    except Exception as exc:
+        print(f"[grounding] SOP grounding unavailable ({exc}) â€” "
+              f"template tickets only, /api/ask disabled")
 
 
 def now_iso():
     return datetime.now().astimezone().isoformat(timespec="seconds")
+
+
+def machine_label(machine_id: str) -> str:
+    """Human-friendly machine name for spoken/displayed alerts (fan_01 -> 'Pump 1').
+    Falls back to a title-cased id for anything not mapped."""
+    labels = {"fan_01": "Pump 1", "fan_02": "Pump 2", "fan_03": "Pump 3",
+              "fan_04": "Pump 4", "fan_05": "Pump 5", "fan_06": "Pump 6",
+              "fan_07": "Pump 7", "fan_08": "Pump 8"}
+    return labels.get(machine_id, machine_id.replace("_", " ").title())
+
+
+async def emit_voice_alert(machine_id: str, channel: str, is_forecast: bool = False,
+                           text: str = None, language: str = None):
+    """Localise an alert (regional text + spoken clip) and push it to the dashboard.
+    Provider-agnostic: uses whatever DHWANI_VOICE_PROVIDER is set to (echo by default,
+    sarvam when configured). Best-effort - never blocks the detection path.
+    Pass `text` to voice a free-form sentence (e.g. from the voicebot button or an
+    SLM layer) instead of a canonical detector phrase."""
+    try:
+        lang = language or state["language"]
+        if text:
+            alert = voice_alerts.Alert(machine=machine_label(machine_id),
+                                       message_id="custom", language=lang,
+                                       raw_english=text)
+        else:
+            alert = voice_alerts.alert_from_detection(
+                machine_label(machine_id), channel, is_forecast=is_forecast,
+                language=lang)
+        # provider call does network I/O (Sarvam translate + TTS can take
+        # seconds) â€” run it off the event loop so ingest stays responsive
+        out = await asyncio.to_thread(voice_alerts.localize_alert, alert)
+        # expose the audio over HTTP so the dashboard can play it
+        audio_url = None
+        if out.get("audio_path"):
+            audio_url = f"/audio/{Path(out['audio_path']).name}"
+        event = {
+            "event_type": "voice_alert", "machine_id": machine_id,
+            "timestamp": now_iso(), "source_device": "snapdragon_ai_pc",
+            "device_role": "regional_alert",
+            "text": out["text"], "language": out["language"],
+            "language_name": out["language_name"], "provider": out["provider"],
+            "audio_url": audio_url, "is_forecast": is_forecast,
+        }
+        state["last_voice"][machine_id] = event
+        await publish(event)
+        return event
+    except Exception as exc:  # alerts must never break detection
+        print(f"[voice_alert] skipped: {exc}")
+        return None
 
 
 async def _send_all(clients, msg):
@@ -52,8 +163,11 @@ def status_snapshot():
     return {
         "type": "status",
         "placement": state["placement"],
+        "language": state["language"],
         "devices": {
             "uno_q": {"online": now - state["uno_q"]["last_seen"] < 10},
+            "playground": {"online": now - state["playground"]["last_seen"] < 10,
+                           "hsp_score": max(state["hsp_score"].values(), default=0.0)},
             "phone": {"online": bool(phone_clients) or now - state["phone"]["last_seen"] < 45,
                       "battery": state["phone"]["battery"],
                       "battery_source": state["phone"]["battery_source"]},
@@ -70,11 +184,15 @@ async def ingest(event):
         await _handle_vibration(event)
     elif modality == "vision":
         await _handle_vision(event)
+    elif modality == "thermal_acoustic_power":
+        await _handle_hsp(event)
 
 
 async def _handle_vibration(ev):
     state["uno_q"]["last_seen"] = time.time()
     mid = ev["machine_id"]
+    state["vib_score"][mid] = ev.get("anomaly_score", 0.0)
+    state["vib_event"][mid] = ev
     if ev.get("status") != "anomaly_suspected":
         state["consecutive_anomalies"][mid] = 0
         return
@@ -94,10 +212,49 @@ async def _handle_vibration(ev):
         asyncio.get_running_loop().create_task(_vision_timeout(ev["event_id"]))
 
 
+async def _handle_hsp(ev):
+    """Heat/sound/power node from the Circuit Playground. This is a corroborating
+    mechanical modality: its score feeds the fusion engine's audio_score slot so a
+    confirmed vibration anomaly backed by a temp/sound/power shift scores higher.
+    It also stands alone â€” if this node fires strongly while vibration is quiet
+    (e.g. a bearing overheating before it rattles), we still escalate to watch."""
+    state["playground"]["last_seen"] = time.time()
+    mid = ev["machine_id"]
+    score = ev.get("anomaly_score", 0.0)
+    state["hsp_score"][mid] = score
+    state["hsp_event"][mid] = ev
+    if ev.get("status") != "anomaly_suspected":
+        return
+    # standalone escalation only when vibration isn't already driving the loop for
+    # this machine (no pending vision request) â€” avoids double-fusing the same asset
+    pending_for_machine = any(e["machine_id"] == mid for e in state["pending"].values())
+    if not pending_for_machine:
+        result = fusion_engine.fuse(
+            vibration_score=0.0,
+            thermal_acoustic_power_score=score,
+            vision_available=False,
+        )
+        ch = ev.get("channel_flagged")
+        result["explanation"] = (
+            f"Heat/sound/power node flagged {ch or 'a channel'}: {ev.get('reason', '')}"
+            if result["decision"] != "normal" else result["explanation"])
+        result["modalities_used"] = ["thermal_acoustic_power"]
+        state["fusion"][mid] = {**result, "timestamp": now_iso()}
+        await publish({
+            "event_type": "fusion", "event_id": ev["event_id"], "machine_id": mid,
+            "timestamp": now_iso(), "source_device": "snapdragon_ai_pc",
+            "device_role": "fusion_orchestrator", **result,
+        })
+        if result["decision"] != "normal":
+            # regional spoken alert for the flagged channel â€” in the background,
+            # so the posting node isn't held for the TTS round-trip
+            asyncio.get_running_loop().create_task(emit_voice_alert(mid, ch))
+
+
 async def _vision_timeout(event_id):
     await asyncio.sleep(VISION_TIMEOUT_S)
     sensor = state["pending"].pop(event_id, None)
-    if sensor:  # no visual confirmation arrived — fuse without vision (escalates to watch)
+    if sensor:  # no visual confirmation arrived â€” fuse without vision (escalates to watch)
         await _fuse(sensor, None)
 
 
@@ -117,17 +274,34 @@ async def _fuse(sensor, vision):
     result = fusion_engine.fuse(
         vibration_score=sensor.get("anomaly_score", 0.0),
         vision_score=vision.get("vision_score", 0.0) if vision else 0.0,
+        thermal_acoustic_power_score=state["hsp_score"].get(mid, 0.0),  # corroboration
         persistence_score=min(1.0, consecutive / WINDOWS_TO_FULL_PERSISTENCE),
         anomaly_duration_s=duration_s,
         vision_available=vision is not None,
     )
+    state["fusion"][mid] = {**result, "timestamp": now_iso()}
     await publish({
         "event_type": "fusion", "event_id": sensor["event_id"], "machine_id": mid,
         "timestamp": now_iso(), "source_device": "snapdragon_ai_pc",
         "device_role": "fusion_orchestrator", **result,
     })
     if result["decision"] == "maintenance_alert":
-        await publish(ticket_generator.make_ticket(mid, result, now_iso()))
+        # ticket + spoken alert run as a background task: the SOP-grounded SLM
+        # pass and Sarvam TTS can each take seconds, and the sensor/vision POST
+        # that triggered fusion must return immediately (detection never waits
+        # on alerting)
+        async def _alert_pipeline():
+            # SOP-grounded when the grounding layer is up (deterministic
+            # Appendix-A action + maker-checker SLM text), template otherwise
+            ticket = await asyncio.to_thread(
+                ticket_generator.make_ticket, mid, result, now_iso(),
+                state["vib_event"].get(mid), state["hsp_event"].get(mid),
+                grounding["index"], grounding["appendix"])
+            await publish(ticket)
+            # regional spoken alert; prefer the hsp-flagged channel, else vibration
+            hsp_ev = state["hsp_event"].get(mid, {})
+            await emit_voice_alert(mid, hsp_ev.get("channel_flagged", "vibration"))
+        asyncio.get_running_loop().create_task(_alert_pipeline())
 
 
 async def _update_placement():
@@ -148,6 +322,94 @@ async def _update_placement():
         })
 
 
+@app.get("/")
+async def root_dashboard():
+    """Control-room dashboard landing page."""
+    return FileResponse(str(BASE / "dashboard" / "index.html"))
+
+
+@app.get("/floor")
+async def floor_view():
+    """The factory-floor layout view (also reachable via the home-page button)."""
+    return FileResponse(str(BASE / "dashboard" / "floor.html"))
+
+
+@app.get("/classic")
+async def classic_dashboard():
+    """Alias for the control-room dashboard."""
+    return FileResponse(str(BASE / "dashboard" / "index.html"))
+
+
+@app.get("/pm")
+async def pm_page():
+    """Predictive maintenance view: fleet verdicts, fault causes, health
+    trajectories and days-to-maintenance from the final detector."""
+    return FileResponse(str(BASE / "dashboard" / "pm.html"))
+
+
+@app.get("/api/pm")
+async def get_pm():
+    """Per-machine PM summaries for the workflow fleet (final detector:
+    per-channel profile+IF+frozen-anchor with healthy-max cutoffs + spike
+    detector, plus LSTM days-to-maintenance)."""
+    if csv_analysis is None:
+        return {"ready": False, "machines": [], "error": str(PM_IMPORT_ERROR)}
+    if not state["fleet_ready"]:
+        return {"ready": False, "machines": [], "error": state["fleet_error"]}
+    machines = await asyncio.to_thread(csv_analysis.fleet_report)
+    for m in machines:
+        m["label"] = machine_label(m["machine_id"])
+    return {"ready": True, "machines": machines,
+            "detector": "per-channel profile+IF+frozen-anchor "
+                        "(healthy-max cutoffs) + spike detector",
+            "benchmark": {"f1_in_sample": 0.983, "f1_held_out": 0.944}}
+
+
+@app.get("/api/pm/{machine_id}")
+async def get_pm_machine(machine_id: str):
+    """Full PM report for one machine, including the daily health trajectory,
+    alert thresholds and the 14-day LSTM forecast (for charting)."""
+    if csv_analysis is None:
+        return {"ok": False, "error": "pm_dependencies_missing",
+                "detail": str(PM_IMPORT_ERROR)}
+    if not state["fleet_ready"]:
+        return {"ok": False, "error": "fleet_not_ready",
+                "detail": state["fleet_error"]}
+    report = await asyncio.to_thread(csv_analysis.analyze, machine_id)
+    if report is None:
+        return {"ok": False, "error": f"no workflow CSV for '{machine_id}'"}
+    report["label"] = machine_label(machine_id)
+    return {"ok": True, "report": report}
+
+
+@app.post("/api/pm/{machine_id}/announce")
+async def announce_pm(machine_id: str, request: Request):
+    """SLM -> voicebot direction: the SLM composes a spoken alert sentence
+    from the machine's PM report and it is voiced through the alert pipeline
+    (translated + TTS + broadcast). Body may carry {"language": "ta"}."""
+    if csv_analysis is None:
+        return {"ok": False, "error": "pm_dependencies_missing",
+                "detail": str(PM_IMPORT_ERROR)}
+    if not state["fleet_ready"]:
+        return {"ok": False, "error": "fleet_not_ready",
+                "detail": state["fleet_error"]}
+    report = await asyncio.to_thread(csv_analysis.analyze, machine_id)
+    if report is None:
+        return {"ok": False, "error": f"no workflow CSV for '{machine_id}'"}
+    body = {}
+    try:
+        body = await request.json()
+    except Exception:
+        pass
+    composed = await asyncio.to_thread(
+        slm_agent.compose_pm_alert, machine_label(machine_id), report)
+    event = await emit_voice_alert(
+        machine_id, channel=None, text=composed["text"],
+        language=body.get("language"))
+    return {"ok": event is not None, "text": composed["text"],
+            "brain": composed["brain"], "event": event}
+
+
 @app.post("/api/events")
 async def post_event(request: Request):
     await ingest(await request.json())
@@ -162,10 +424,253 @@ async def get_events(limit: int = 50):
 @app.delete("/api/events")
 async def clear_events():
     event_store.clear()
-    state["pending"].clear()
-    state["consecutive_anomalies"].clear()
+    for key in ("pending", "consecutive_anomalies", "vib_score", "vib_event",
+                "hsp_score", "hsp_event", "fusion", "last_voice"):
+        state[key].clear()
     await _send_all(dash_clients, {"type": "reset"})
     return {"ok": True}
+
+
+@app.get("/api/languages")
+async def get_languages():
+    """Supported alert languages, the one currently active, and which voice
+    provider is live (the pages use sarvam_configured to decide between server
+    STT and the browser's own speech recognition)."""
+    return {"languages": voice_alerts.LANGUAGES, "current": state["language"],
+            "provider": voice_alerts.get_provider().name,
+            "sarvam_configured": bool(os.environ.get("SARVAM_API_KEY"))}
+
+
+@app.post("/api/language")
+async def set_language(request: Request):
+    """Switch the regional alert language at runtime (dashboard language button)."""
+    body = await request.json()
+    lang = (body.get("language") or "").lower()
+    if lang not in voice_alerts.LANGUAGES:
+        return {"ok": False, "error": f"unsupported language '{lang}'",
+                "supported": list(voice_alerts.LANGUAGES)}
+    state["language"] = lang
+    await _send_all(dash_clients, status_snapshot())  # sync every open dashboard
+    return {"ok": True, "language": lang,
+            "language_name": voice_alerts.LANGUAGES[lang]}
+
+
+def machine_snapshot(mid: str) -> dict:
+    """Everything the hub knows about one machine right now."""
+    status_map = {"maintenance_alert": "alert", "watch": "watch",
+                  "suppressed": "ok", "normal": "ok"}
+    fusion = state["fusion"].get(mid)
+    vib = state["vib_score"].get(mid)
+    hsp = state["hsp_score"].get(mid)
+    # workflow-fleet PM verdict (final detector over the recorded CSVs) â€”
+    # cheap once the startup warm-up has populated the cache
+    pm = csv_analysis.summary(mid) if csv_analysis and state["fleet_ready"] else None
+    if fusion:
+        status = status_map.get(fusion["decision"], "watch")
+    elif (vib or 0) >= 0.7 or (hsp or 0) >= 0.7:
+        status = "watch"
+    elif pm:
+        status = "alert" if pm["verdict"] == "ANOMALOUS" else "ok"
+    elif vib is None and hsp is None:
+        status = "no_data"
+    else:
+        status = "ok"
+    return {
+        "machine_id": mid,
+        "label": machine_label(mid),
+        "status": status,
+        "pm": pm,
+        "vibration_score": vib,
+        "hsp_score": hsp,
+        "hsp_channel": (state["hsp_event"].get(mid) or {}).get("channel_flagged"),
+        "fusion": fusion,
+        "last_voice_alert": state["last_voice"].get(mid),
+    }
+
+
+def _known_machines():
+    return sorted(set(FAN_IDS) | set(state["vib_score"]) | set(state["hsp_score"])
+                  | set(state["fusion"]))
+
+
+@app.get("/api/machines")
+async def get_machines():
+    """Per-machine snapshot: latest vibration/heat-sound-power scores, fusion
+    decision, PM status, and voice alert. One call gives the whole fleet state â€”
+    this is the read model for the dashboard and for an SLM layer on top."""
+    return {"machines": [machine_snapshot(mid) for mid in _known_machines()],
+            "language": state["language"], "placement": state["placement"]}
+
+
+def _answer_question(question: str):
+    """Placeholder brain for the interactive voicebot: keyword intents answered
+    from live fleet state. The planned SLM layer replaces THIS FUNCTION ONLY â€”
+    same contract: question in, (machine_id | None, English answer) out."""
+    import re
+    ql = question.lower()
+    m = re.search(r"(?:pump|fan|machine)\s*(?:number\s*)?(\d+)", ql)
+    if m:
+        mid = f"fan_{int(m.group(1)):02d}"
+        snap = machine_snapshot(mid)
+        label = snap["label"]
+        if snap["status"] == "no_data":
+            return mid, f"No live data for {label} yet. It is being monitored."
+        opening = {"alert": f"{label} has an active maintenance alert.",
+                   "watch": f"{label} is under watch.",
+                   }.get(snap["status"], f"{label} is healthy.")
+        parts = [opening]
+        if snap["fusion"] and snap["fusion"].get("explanation"):
+            parts.append(snap["fusion"]["explanation"])
+        scores = []
+        if snap["vibration_score"] is not None:
+            scores.append(f"vibration {snap['vibration_score']:.2f}")
+        if snap["hsp_score"] is not None:
+            scores.append(f"heat-sound-power {snap['hsp_score']:.2f}")
+        if scores:
+            parts.append("Latest scores: " + ", ".join(scores) + ".")
+        pm = snap.get("pm")
+        if pm and pm["verdict"] == "ANOMALOUS":
+            via = (", ".join(pm["faulted_channel_labels"])
+                   or f"{pm['spike_events']} stall events")
+            parts.append(f"Predictive maintenance: {pm['fault_code']} "
+                         f"detected via {via}; maintenance {pm['maintenance']}.")
+        elif pm:
+            parts.append("Predictive maintenance sees no fault developing.")
+        return mid, " ".join(parts)
+    snaps = [machine_snapshot(x) for x in _known_machines()]
+    alerts = [s for s in snaps if s["status"] == "alert"]
+    watch = [s for s in snaps if s["status"] == "watch"]
+    if any(w in ql for w in ("alert", "alarm", "problem", "fault", "wrong",
+                             "issue", "attention", "broken")):
+        if not alerts and not watch:
+            return None, "No machines need attention right now."
+        bits = []
+        if alerts:
+            bits.append("maintenance alerts on " + ", ".join(s["label"] for s in alerts))
+        if watch:
+            bits.append("watch status on " + ", ".join(s["label"] for s in watch))
+        return (alerts or watch)[0]["machine_id"], "There are " + "; ".join(bits) + "."
+    if any(w in ql for w in ("status", "overview", "summary", "health", "fleet",
+                             "overall", "how many", "everything")):
+        ok = sum(1 for s in snaps if s["status"] == "ok")
+        nod = sum(1 for s in snaps if s["status"] == "no_data")
+        return None, (f"Fleet of {len(snaps)} machines: {ok} healthy, "
+                      f"{len(watch)} on watch, {len(alerts)} on alert"
+                      + (f", {nod} with no live data yet" if nod else "") + ".")
+    return None, ("I can answer questions like: how is pump three, which machines "
+                  "have alerts, or give me a fleet summary.")
+
+
+@app.post("/api/voicebot/ask")
+async def voicebot_ask(request: Request):
+    """Interactive voicebot. Send audio (Content-Type: audio/*, raw body) for
+    Sarvam speech-to-text, or JSON {"text": ...} â€” then the question is answered
+    from live fleet state, translated to the active language, and spoken via the
+    configured TTS. Returns the answer + audio URL and broadcasts a voicebot_qa
+    event so every open dashboard sees the exchange."""
+    ctype = request.headers.get("content-type", "")
+    language = request.query_params.get("language") or state["language"]
+    provider = voice_alerts.get_provider()
+    question = None
+    if ctype.startswith("audio/"):
+        audio = await request.body()
+        stt = getattr(provider, "transcribe", None)
+        result = await asyncio.to_thread(stt, audio, ctype) if stt else None
+        if not result or not result.get("transcript"):
+            return {"ok": False, "error": "stt_unavailable",
+                    "detail": "Sarvam STT not configured (set SARVAM_API_KEY); "
+                              "the page falls back to browser speech recognition."}
+        question = result["transcript"].strip()
+    else:
+        body = await request.json()
+        question = (body.get("text") or "").strip()
+        language = body.get("language") or language
+    if not question:
+        return {"ok": False, "error": "empty_question"}
+
+    # brain: the on-device SLM reasons over the live analysis output (both
+    # Isolation Forest detectors + fusion); the rule-based answerer is the
+    # safety net so the voicebot never goes silent. All blocking calls run
+    # off the event loop so dashboards stay live during generation.
+    snaps = [machine_snapshot(m) for m in _known_machines()]
+    brain, mid, answer_en = "rules", None, None
+    slm = await asyncio.to_thread(slm_agent.answer, question, snaps)
+    if slm and slm.get("answer_en"):
+        answer_en = slm["answer_en"]
+        mid = slm.get("machine_id")
+        brain = f"slm:{slm['model']}"
+    if not answer_en:
+        mid, answer_en = _answer_question(question)
+
+    answer = answer_en
+    if language != "en":
+        answer = await asyncio.to_thread(provider.translate, voice_alerts.Alert(
+            machine=machine_label(mid or "plant"), message_id="",
+            language=language, raw_english=answer_en))
+    fname = f"qa_{int(time.time() * 1000)}.wav"
+    audio_path = await asyncio.to_thread(
+        provider.speak, answer, language, str(_AUDIO_DIR / fname))
+    audio_url = f"/audio/{fname}" if audio_path else None
+    payload = {
+        "ok": True, "question": question, "answer": answer,
+        "answer_english": answer_en, "machine_id": mid,
+        "language": language,
+        "language_name": voice_alerts.LANGUAGES.get(language, language),
+        "provider": provider.name, "brain": brain, "audio_url": audio_url,
+    }
+    await publish({
+        "event_type": "voicebot_qa", "machine_id": mid or "fleet",
+        "timestamp": now_iso(), "source_device": "snapdragon_ai_pc",
+        "device_role": "voicebot",
+        "question": question, "answer": answer, "language": language,
+        "provider": provider.name, "brain": brain, "audio_url": audio_url,
+    })
+    return payload
+
+
+@app.post("/api/voicebot/say")
+async def voicebot_say(request: Request):
+    """Voice an alert on demand. Body: {machine_id?, channel?, text?, language?,
+    is_forecast?}. With `text` it speaks a free-form sentence (the hook the SLM
+    layer will use); without it, the canonical phrase for `channel` is used."""
+    body = await request.json()
+    event = await emit_voice_alert(
+        body.get("machine_id", "fan_01"),
+        body.get("channel", "vibration"),
+        is_forecast=bool(body.get("is_forecast")),
+        text=body.get("text"),
+        language=body.get("language"),
+    )
+    return {"ok": event is not None, "event": event}
+
+
+@app.post("/api/ask")
+async def ask_sop(request: Request):
+    """Judge/operator Q&A over the site SOP. Body: {"text": ..., "language"?: "hi"}.
+    Grounded RAG: retrieval from the SOP index, SLM answer with Â§-citations,
+    retrieval-only fallback when the model is down. Distinct from
+    /api/voicebot/ask, which answers from LIVE fleet state â€” this endpoint
+    answers from site POLICY (response times, escalation, pairing rules)."""
+    body = await request.json()
+    question = (body.get("text") or "").strip()
+    if not question:
+        return {"ok": False, "error": "empty_question"}
+    if grounding["index"] is None:
+        return {"ok": False, "error": "grounding_unavailable",
+                "detail": "SOP index not loaded; check docs/SOP_EDGE_BLR_01.md and restart"}
+    lang_code = (body.get("language") or "en").lower()
+    language = voice_alerts.LANGUAGES.get(lang_code, "English")
+    result = await asyncio.to_thread(
+        grounded_agent.answer_question, grounding["index"], question, language)
+    await publish({
+        "event_type": "sop_qa", "machine_id": "fleet", "timestamp": now_iso(),
+        "source_device": "snapdragon_ai_pc", "device_role": "sop_grounding",
+        "question": question, "answer": result["text"],
+        "sections": result["sections"], "path": result["path"],
+    })
+    return {"ok": True, "question": question, "answer": result["text"],
+            "sections": result["sections"], "path": result["path"],
+            "language": lang_code}
 
 
 @app.post("/api/heartbeat")
@@ -232,8 +737,57 @@ async def _status_ticker():
             await asyncio.sleep(5)
             await _send_all(dash_clients, status_snapshot())
     asyncio.get_running_loop().create_task(tick())
+    # pre-load the SLM into memory so the first spoken question answers fast
+    asyncio.get_running_loop().run_in_executor(None, slm_agent.warm_up)
+    # build/load the SOP grounding index (chroma) without blocking startup
+    asyncio.get_running_loop().run_in_executor(None, _load_grounding_blocking)
+    # analyse the workflow fleet with the final detector (cached by mtime â€”
+    # first-ever run takes ~40 s, later boots are instant), then start the
+    # live simulated CSV stream for the floor page
+    asyncio.get_running_loop().create_task(_fleet_startup())
+
+
+async def _fleet_startup():
+    if csv_analysis is None or fleet_stream is None:
+        state["fleet_error"] = f"PM dependencies unavailable: {PM_IMPORT_ERROR}"
+        print(f"[fleet] unavailable ({PM_IMPORT_ERROR})")
+        return
+    try:
+        await asyncio.to_thread(csv_analysis.warm_up)
+        state["fleet_ready"] = True
+        print(f"[fleet] PM analysis ready for "
+              f"{len(csv_analysis.machine_ids())} machines")
+        await asyncio.to_thread(fleet_stream.stream.load)
+        print("[fleet] live CSV stream loaded â€” broadcasting")
+        asyncio.get_running_loop().create_task(_fleet_stream_loop())
+    except Exception as exc:
+        state["fleet_error"] = str(exc)
+        print(f"[fleet] startup failed ({exc}) â€” PM view unavailable")
+
+
+async def _fleet_stream_loop():
+    """Broadcast one simulated packet per machine per tick. Not persisted to
+    the event log (it's a replay, not a detection event) and skipped entirely
+    while no dashboard is connected."""
+    while True:
+        await asyncio.sleep(STREAM_INTERVAL_S)
+        if not dash_clients or fleet_stream is None or not fleet_stream.stream.loaded:
+            continue
+        try:
+            await _send_all(dash_clients, fleet_stream.stream.tick())
+        except Exception as exc:
+            print(f"[fleet] stream tick failed: {exc}")
 
 
 BASE = Path(__file__).resolve().parent.parent
+_AUDIO_DIR = Path(tempfile.gettempdir()) / "dhwani_audio"
+_AUDIO_DIR.mkdir(parents=True, exist_ok=True)
 app.mount("/phone", StaticFiles(directory=BASE / "phone_web", html=True), name="phone")
+app.mount("/audio", StaticFiles(directory=str(_AUDIO_DIR)), name="audio")
+# Dashboard assets. Keep this last so explicit routes take priority.
+app.mount("/fonts", StaticFiles(directory=BASE / "dashboard" / "fonts"), name="fonts")
+app.mount("/floor_data", StaticFiles(directory=BASE / "dashboard" / "floor_data"), name="floor_data")
+app.mount("/fleet_data", StaticFiles(directory=BASE / "dashboard" / "fleet_data"), name="fleet_data")
 app.mount("/", StaticFiles(directory=BASE / "dashboard", html=True), name="dashboard")
+
+

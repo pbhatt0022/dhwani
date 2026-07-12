@@ -1,0 +1,15 @@
+{
+  "description": "Workflow fleet pulled from the v2 3-month benchmark (200 fans, 140 healthy / 60 anomalous, seed 42). 5 healthy + 2 fully anomalous fans. fan_000/001/002/020/067 are verbatim benchmark sample CSVs; fan_003/004 were regenerated bit-exact from the deterministic per-fan generator (seed 42+1+fan_id, determinism verified against fan_000).",
+  "schema": ["timestamp (5-min packets, 91 days)", "power_w", "accel_rms_g", "temp_c", "sound_dba", "is_anomaly (ground truth)"],
+  "fault_start_idx": 22176,
+  "rows_per_fan": 26208,
+  "machines": {
+    "fan_01": {"file": "fan_000_chennai_coastal.csv", "fleet_id": 0, "region": "chennai_coastal", "ground_truth": "healthy", "fault_type": "none"},
+    "fan_02": {"file": "fan_001_delhi_continental.csv", "fleet_id": 1, "region": "delhi_continental", "ground_truth": "healthy", "fault_type": "none"},
+    "fan_03": {"file": "fan_002_bengaluru_plateau.csv", "fleet_id": 2, "region": "bengaluru_plateau", "ground_truth": "healthy", "fault_type": "none"},
+    "fan_04": {"file": "fan_003_mumbai_humid.csv", "fleet_id": 3, "region": "mumbai_humid", "ground_truth": "healthy", "fault_type": "none"},
+    "fan_05": {"file": "fan_004_reykjavik_cold.csv", "fleet_id": 4, "region": "reykjavik_cold", "ground_truth": "healthy", "fault_type": "none"},
+    "fan_06": {"file": "fan_020_reykjavik_cold.csv", "fleet_id": 20, "region": "reykjavik_cold", "ground_truth": "anomalous", "fault_type": "bearing_wear (gradual, correlated 4-factor creep)", "difficulty": "HARD"},
+    "fan_07": {"file": "fan_067_mumbai_humid.csv", "fleet_id": 67, "region": "mumbai_humid", "ground_truth": "anomalous", "fault_type": "intermittent_stall (sparse short multi-factor dropouts)", "difficulty": "HARD"}
+  }
+}

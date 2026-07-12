@@ -2,32 +2,33 @@
 Runs identically on a laptop with --simulate. Run from this directory:
 
     python publish_event.py --simulate healthy --learn-baseline 20   # once, at demo start
-    python publish_event.py --simulate fault    # continuous anomaly -> confirmed ALERT (scene 2)
-    python publish_event.py --simulate bump     # transient spike every ~10th window -> SUPPRESSED
-                                                 # (scene 3 - a sustained 'fault' will NOT stay
-                                                 # suppressed past 3s; use 'bump' for that scene)
+    python publish_event.py --simulate fault                          # then stream events
 """
 import argparse
 import json
-import ssl
 import time
 import urllib.request
 from datetime import datetime
 
-from anomaly_detector import Baseline
+from anomaly_detector import Baseline, IsoDetector
 from feature_extractor import extract
 from sensor_reader import make_sensor
 
 ANOMALY_THRESHOLD = 0.70
 
 
+def _sklearn_available():
+    try:
+        import sklearn  # noqa: F401
+        return True
+    except ImportError:
+        return False
+
+
 def post(server, path, payload):
     req = urllib.request.Request(server + path, data=json.dumps(payload).encode(),
                                  headers={"Content-Type": "application/json"})
-    # ponytail: hub uses a self-signed cert (phone camera needs HTTPS); skip
-    # verification — private hotspot, demo-only. Pin the cert if this outlives the demo.
-    ctx = ssl._create_unverified_context() if server.startswith("https") else None
-    urllib.request.urlopen(req, timeout=5, context=ctx)
+    urllib.request.urlopen(req, timeout=5)
 
 
 def main():
@@ -45,6 +46,8 @@ def main():
     sensor = make_sensor(args.simulate)
     n = int(args.rate * args.window)
     baseline_path = f"baseline_{args.machine}.json"
+    iso_path = f"model_{args.machine}_vib"  # Isolation Forest bundle (own model,
+    #                                          separate from the playground's hsp one)
 
     if args.learn_baseline:
         print(f"learning baseline from {args.learn_baseline} windows...")
@@ -52,14 +55,28 @@ def main():
                    for _ in range(args.learn_baseline)]
         Baseline.fit(windows).save(baseline_path)
         print(f"saved {baseline_path}")
+        if _sklearn_available():
+            IsoDetector.fit(windows).save(iso_path)
+            print(f"saved {iso_path}.iso.joblib (+ .json) — Isolation Forest active")
+        else:
+            print("scikit-learn not installed — z-score baseline only "
+                  "(pip install scikit-learn to add the Isolation Forest)")
         return
 
-    baseline = Baseline.load(baseline_path)  # run --learn-baseline first if this fails
+    # prefer the Isolation Forest bundle when trained; degrade to z-score alone
+    try:
+        detector = IsoDetector.load(iso_path)
+        model_ref = iso_path
+        print(f"detector: isolation forest + z-score ({iso_path})")
+    except Exception:
+        detector = Baseline.load(baseline_path)  # run --learn-baseline first if this fails
+        model_ref = baseline_path.removesuffix(".json")
+        print("detector: z-score baseline only")
     seq = 0
     while True:
         t0 = time.time()
         features = extract(sensor.sample(n, args.rate), args.rate)
-        score, reason, _ = baseline.score(features)
+        score, reason, detail = detector.score(features)
         seq += 1
         event = {
             "event_id": f"evt_{args.machine}_{int(t0 * 1000)}",
@@ -70,7 +87,8 @@ def main():
             "modality": "vibration",
             "window_ms": int(args.window * 1000),
             "features": features,
-            "baseline_reference": baseline_path.removesuffix(".json"),
+            "baseline_reference": model_ref,
+            "detector_detail": detail,
             "anomaly_score": score,
             "status": "anomaly_suspected" if score >= ANOMALY_THRESHOLD else "ok",
             "reason": reason if score >= ANOMALY_THRESHOLD else "within healthy baseline",

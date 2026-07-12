@@ -1,4 +1,4 @@
-"""Append-only JSONL event log — survives dashboard/server restarts (plan section 10)."""
+﻿"""Append-only JSONL event log for dashboard/server restarts."""
 import json
 import threading
 from pathlib import Path
@@ -22,3 +22,5 @@ def tail(n=50):
 def clear():
     with _lock:
         PATH.unlink(missing_ok=True)
+
+

@@ -1,0 +1,23 @@
+{
+  "rule": "any channel rate > healthy max OR spike events > healthy max",
+  "channel_cutoffs": {
+    "power_w": 0.012362637362637362,
+    "accel_rms_g": 0.014804639804639804,
+    "temp_c": 0.08356227106227106,
+    "sound_dba": 0.006868131868131868
+  },
+  "spike_cutoff": 1,
+  "fan_level": {
+    "precision": 1.0,
+    "recall": 0.967,
+    "f1": 0.983,
+    "tp": 58,
+    "fp": 0,
+    "fn": 2,
+    "tn": 140
+  },
+  "held_out": {
+    "f1_mean": 0.944,
+    "f1_min": 0.879
+  }
+}

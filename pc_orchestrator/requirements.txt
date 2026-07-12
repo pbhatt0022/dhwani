@@ -1,11 +1,14 @@
-# Pinned per plan section 11 (Windows-on-Arm hardening). Versions frozen from a real
-# wheels-only install on Python 3.14 (July 6). Re-dry-run with `--only-binary :all:`
-# in a fresh venv on the Snapdragon PC in hour 1 — WSL2 fallback in docs/hardware_setup.md.
+# Hub dependencies. Pinned where the Windows-on-Arm demo stack needs exact wheels.
+# Use `--only-binary :all:` on the Snapdragon PC to avoid source builds.
 fastapi==0.139.0
 pydantic==2.13.4
 uvicorn==0.50.2
 websockets==16.0
 qrcode==8.2
-# Optional — only for the PC webcam vision fallback. Verify the win_arm64 wheel exists
-# before installing on the Snapdragon PC (plan section 11.2):
+pandas>=2.3
+scikit-learn>=1.8
+joblib>=1.5
+
+# Optional: only for the PC webcam vision fallback. Verify the win_arm64 wheel exists
+# before installing on the Snapdragon PC.
 # opencv-python

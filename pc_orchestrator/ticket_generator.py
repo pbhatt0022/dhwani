@@ -1,95 +1,113 @@
-"""Maintenance ticket from a fusion alert, grounded in a tiny maintenance SOP."""
+"""Maintenance ticket from a fusion alert.
+
+Two generation paths, best available wins:
+  1. SOP-grounded (when the grounding layer is loaded): the fault is classified
+     from detector evidence, the action comes from the SOP's Appendix A as a
+     DETERMINISTIC lookup, and the maker-checker SLM (grounded_agent) rephrases
+     it with inline SOP citations. Any failure ships the verbatim SOP action.
+  2. Template (bare install, grounding unavailable): the original severity ->
+     action table below, so a fresh clone with zero extra deps still tickets.
+
+The ticket carries generation_path so the dashboard can show judges whether
+they are looking at checked-SLM text or a fallback.
+"""
 import itertools
-import time
 
 _counter = itertools.count(1)
-_slm_npu_hook = None
 
-SOP_ACTIONS = {
-    "critical": {
-        "section": "SOP 4.1",
-        "title": "Immediate rotating-assembly shutdown",
-        "action": "Stop the machine immediately, isolate power, and inspect the rotating assembly before restart.",
-    },
-    "high": {
-        "section": "SOP 4.2",
-        "title": "Rotating-assembly inspection",
-        "action": "Likely rotating-assembly issue; check mounting, lubrication, and visible obstruction within 48h.",
-    },
-    "medium": {
-        "section": "SOP 4.3",
-        "title": "Next-shift inspection",
-        "action": "Schedule inspection during the next shift and compare vibration trend against the healthy baseline.",
-    },
-    "watch": {
-        "section": "SOP 4.4",
-        "title": "Observation only",
-        "action": "Keep monitoring; no maintenance action needed yet.",
-    },
+ACTIONS = {
+    "critical": "Stop the machine immediately and remove the obstruction near the rotating assembly.",
+    "high": "Stop the fan and inspect obstruction near rotating assembly.",
+    "medium": "Schedule an inspection within the next shift.",
+    "watch": "Keep monitoring; no action needed yet.",
 }
 
-
-def set_slm_npu_hook(hook):
-    """Optional hook: hook(ticket_context) -> {'recommended_action': str, 'inference_benchmark': dict}."""
-    global _slm_npu_hook
-    _slm_npu_hook = hook
+LINE_FREQ_HZ = 50.0  # Indian grid; 2x line frequency marks electrical faults
 
 
-def make_ticket(machine_id, fusion, timestamp):
-    severity = fusion["severity"]
-    sop = SOP_ACTIONS.get(severity, SOP_ACTIONS["watch"])
-    action = f"{sop['action']} Per {sop['section']}."
+def sop_unit_id(machine_id: str) -> str:
+    """Map hub machine ids onto the SOP asset registry (fan_01 -> FAN-01)."""
+    return machine_id.upper().replace("_", "-")
+
+
+def classify_fault(vib_event=None, hsp_event=None) -> str:
+    """Starter rules mapping detector evidence onto the SOP §8 fault taxonomy.
+    Order matters: the most specific spectral signatures first, broadband
+    bearing wear as the default (the SOP's own catch-all for vibration)."""
+    features = (vib_event or {}).get("features") or {}
+    dominant = features.get("dominant_frequency_hz") or 0.0
+    entropy = features.get("spectral_entropy")
+    crest = features.get("crest_factor") or 0.0
+    channel = (hsp_event or {}).get("channel_flagged")
+    if channel == "power_w":
+        return "electrical_fault"          # abnormal draw corroborated by hsp node
+    if abs(dominant - 2 * LINE_FREQ_HZ) <= 5.0:
+        return "electrical_fault"          # 2x line frequency (100 Hz) signature
+    if crest >= 6.0:
+        return "bearing_wear"              # impulsive impacts, not a smooth tone
+    # narrowband tone at rotation speed; 0.75 covers both the simulator's fault
+    # windows (entropy ~0.14) and the replay demo's synthetic events (0.71)
+    if entropy is not None and entropy < 0.75 and dominant > 0:
+        return "imbalance"
+    return "bearing_wear"                  # broadband roughness / unknown shape
+
+
+def make_ticket(machine_id, fusion, timestamp,
+                vib_event=None, hsp_event=None, index=None, appendix=None):
+    """Build the ticket event. Pass the grounding layer (index + appendix from
+    sop_rag.load_grounding) to get SOP-grounded text; without it the template
+    path runs exactly as before."""
     ticket = {
         "event_type": "ticket",
         "ticket_id": f"tkt_{next(_counter):04d}",
         "machine_id": machine_id,
         "timestamp": timestamp,
-        "severity": severity,
+        "severity": fusion["severity"],
         "confidence": fusion["confidence"],
-        "recommended_action": action,
+        "recommended_action": ACTIONS.get(fusion["severity"], ACTIONS["watch"]),
         "explanation": fusion["explanation"],
-        "sop_reference": f"{sop['section']}: {sop['title']}",
-        "action_grounding": "Grounded in SOP; SLM/NPU may only rewrite the wording.",
-        "inference_benchmark": {
-            "backend": "deterministic_sop",
-            "slm_npu_used": False,
-            "latency_ms": 0.0,
-            "energy_mj": None,
-        },
+        "generation_path": "template",
+        # maker-checker audit trail for the dashboard sidebar: what the maker
+        # SLM drafted, what the checker ruled, and the final verdict
+        "maker_checker": {"verdict": "fallback",
+                          "reasoning": "SOP grounding not loaded — template "
+                                       "action shipped without an SLM pass."},
     }
-    return _apply_slm_npu_hook(ticket, sop["section"])
-
-
-def _apply_slm_npu_hook(ticket, sop_section):
-    if _slm_npu_hook is None:
+    if index is None or appendix is None:
         return ticket
-    started = time.perf_counter()
     try:
-        result = _slm_npu_hook(dict(ticket)) or {}
-    except Exception as exc:
-        ticket["inference_benchmark"]["error"] = str(exc)
-        return ticket
-    action = result.get("recommended_action")
-    if isinstance(action, str) and action.strip():
-        action = action.strip()
-        ticket["recommended_action"] = action if sop_section in action else f"{action} Per {sop_section}."
-    ticket["inference_benchmark"] = {
-        "backend": result.get("backend", "slm_npu"),
-        "slm_npu_used": True,
-        "latency_ms": round((time.perf_counter() - started) * 1000, 2),
-        "energy_mj": result.get("energy_mj"),
-    }
+        from . import grounded_agent
+        fault_code = classify_fault(vib_event, hsp_event)
+        evidence = "; ".join(filter(None, [
+            fusion.get("explanation"),
+            (vib_event or {}).get("reason"),
+            (hsp_event or {}).get("reason"),
+        ]))
+        t = grounded_agent.generate_ticket_text(
+            index, appendix,
+            unit_id=sop_unit_id(machine_id),
+            fault_code=fault_code,
+            severity=fusion["severity"],
+            evidence=evidence or "fusion alert")
+        # verdict for the maker-checker sidebar: approved = checker PASSed the
+        # maker's draft; rejected = checker FAILed it (verbatim SOP shipped);
+        # fallback = the SLM never ran (model down / disabled)
+        verdict = {"slm_checked": "approved",
+                   "slm_unchecked_rejected": "rejected"}.get(t["path"], "fallback")
+        reasoning = (t.get("checker_verdict")
+                     or t.get("error")
+                     or "SLM unavailable — verbatim SOP action shipped.")
+        ticket.update(
+            recommended_action=t["text"],
+            generation_path=t["path"],
+            sop_reference=t["sop_ref"],
+            fault_code=fault_code,
+            maker_checker={"verdict": verdict, "reasoning": reasoning,
+                           "maker_draft": t.get("maker_draft"),
+                           "final_text": t["text"]},
+        )
+    except Exception as exc:  # grounding must never block a ticket
+        print(f"[ticket] SOP grounding failed ({exc}); template action kept")
+        ticket["maker_checker"] = {"verdict": "fallback",
+                                   "reasoning": f"grounding error: {exc}"}
     return ticket
-
-
-if __name__ == "__main__":
-    fusion = {"severity": "high", "confidence": 0.89, "explanation": "temp rising 7 IQR, power climbing"}
-    ticket = make_ticket("pump_1", fusion, "2026-07-11T10:00:00+05:30")
-    assert "SOP 4.2" in ticket["recommended_action"]
-    assert not ticket["inference_benchmark"]["slm_npu_used"]
-
-    set_slm_npu_hook(lambda ctx: {"recommended_action": "Likely rotating-assembly issue on Pump 1; inspect within 48h."})
-    ticket = make_ticket("pump_1", fusion, "2026-07-11T10:00:01+05:30")
-    assert "SOP 4.2" in ticket["recommended_action"]
-    assert ticket["inference_benchmark"]["slm_npu_used"]
-    print("ok  ticket_generator")

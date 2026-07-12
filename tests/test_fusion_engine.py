@@ -37,6 +37,25 @@ def test_healthy_is_normal():
     assert r["decision"] == "normal" and r["severity"] == "normal"
 
 
+def test_standalone_heat_sound_power_raises_watch():
+    # bearing overheats before it rattles: vibration quiet, hsp node fires alone
+    r = fe.fuse(0.0, thermal_acoustic_power_score=0.81, vision_available=False)
+    assert r["decision"] == "watch"
+    assert "thermal_acoustic_power" in r["modalities_used"]
+
+
+def test_heat_sound_power_corroborates_without_breaking_alert():
+    # hsp support is additive and never blocks a confirmed vibration alert
+    r = fe.fuse(0.87, 0.91, thermal_acoustic_power_score=0.8,
+                persistence_score=1.0, anomaly_duration_s=3.0)
+    assert r["decision"] == "maintenance_alert"
+
+
+def test_weak_heat_sound_power_alone_stays_normal():
+    r = fe.fuse(0.1, thermal_acoustic_power_score=0.3, vision_available=False)
+    assert r["decision"] == "normal"
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

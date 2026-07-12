@@ -1,0 +1,6 @@
+{
+  "forecast_mae_lstm": 0.195,
+  "forecast_mae_persistence": 0.201,
+  "median_detection_delay_days": -0.5,
+  "n_test_fans": 100
+}

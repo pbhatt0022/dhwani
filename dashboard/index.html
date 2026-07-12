@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Dhwani — Edge Maintenance Intelligence</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
 <style>
 @font-face{font-family:"Doto";src:url("/fonts/doto.ttf") format("truetype");
 font-weight:100 900;font-display:swap}
@@ -25,6 +26,19 @@ flex-wrap:wrap;max-width:1500px;margin:0 auto;padding:22px 20px 6px}
 #wordmark{font:900 22px var(--dot);letter-spacing:.14em}
 #wordmark small{font:400 14px var(--sans);letter-spacing:0;color:var(--dim);margin-left:12px}
 .cap{font:600 11px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+#floorbtn,.hbtn{color:var(--ink);text-decoration:none;font:600 12px var(--mono);letter-spacing:.08em;
+border:1px solid #2c2c30;border-radius:999px;padding:8px 15px;transition:all .2s;background:none;cursor:pointer;
+display:inline-flex;align-items:center;gap:8px}
+#floorbtn:hover,.hbtn:hover{border-color:var(--acc);color:var(--acc)}
+#floorbtn:focus-visible,.hbtn:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.hbtn.on{border-color:var(--acc);color:var(--acc)}
+select.hbtn{background:var(--tile)}
+select.hbtn option{background:var(--tile);color:var(--ink)}
+.hbtn[data-icon]::before,#floorbtn[data-icon]::before{content:"";width:14px;height:14px;background:currentColor;display:inline-block;flex:none}
+[data-icon=map]::before{clip-path:polygon(8% 16%,34% 4%,34% 86%,8% 98%)}
+[data-icon=chart]::before{clip-path:polygon(6% 88%,6% 58%,24% 58%,24% 88%,38% 88%,38% 28%,56% 28%,56% 88%,70% 88%,70% 10%,88% 10%,88% 88%)}
+[data-icon=speaker]::before{clip-path:polygon(7% 36%,28% 36%,54% 14%,54% 86%,28% 64%,7% 64%)}
+[data-icon=mic]::before{clip-path:polygon(38% 4%,62% 4%,62% 54%,38% 54%,38% 4%,28% 42%,28% 62%,44% 76%,44% 92%,56% 92%,56% 76%,72% 62%,72% 42%,82% 42%,82% 66%,60% 86%,60% 100%,40% 100%,40% 86%,18% 66%,18% 42%,28% 42%)}
 
 main{display:grid;grid-template-columns:repeat(12,1fr);gap:14px;
 max-width:1500px;margin:0 auto;padding:14px 20px 28px}
@@ -95,7 +109,16 @@ border-left:6px solid transparent;border-right:6px solid transparent;border-bott
 .sev{font:800 20px var(--dot);letter-spacing:.05em;text-transform:uppercase;margin-right:8px}
 .sev-high,.sev-critical{color:var(--bad)} .sev-medium,.sev-watch{color:var(--warn)}
 .note{font-size:12.5px;color:var(--dim)}
-/* utility tiles (aside) get a quieter caption than instrument tiles — deliberate
+/* maker-checker audit entries */
+#mc-list{max-height:260px;overflow-y:auto}
+.mc-entry{margin-top:10px;padding:10px 12px;border:1px solid #2c2c30;border-radius:12px}
+.mc-head{display:flex;align-items:baseline;gap:8px;font:600 11px var(--mono);letter-spacing:.06em}
+.mc-verdict{padding:2px 9px;border-radius:999px;font:700 10px var(--mono);letter-spacing:.1em;text-transform:uppercase;border:1px solid currentColor}
+.mc-approved{color:var(--ok)} .mc-rejected{color:var(--bad)} .mc-fallback{color:var(--warn)}
+.mc-rec{font-size:13px;margin-top:6px;line-height:1.45}
+.mc-why{font-size:11.5px;color:var(--dim);margin-top:5px;line-height:1.4}
+.mc-why b{color:var(--ink);font-weight:600}
+/* utility tiles (aside) get a quieter caption than instrument tiles: deliberate
    two-tier system, not the same tracked-eyebrow reflex repeated on every tile */
 #aside .cap{letter-spacing:.03em;font-weight:500;text-transform:none;font-size:12px}
 input[type=range]{width:100%;accent-color:var(--acc);margin:10px 0 4px}
@@ -112,11 +135,17 @@ img.qr{width:104px;height:104px;background:#fff;border-radius:14px;padding:5px}
 <body>
 <header>
   <div id="wordmark">DHWANI<small>multi-modal edge intelligence for rotating machinery</small></div>
-  <span class="cap">raw data stays local · no internet required</span>
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+    <a href="/floor" id="floorbtn" data-icon="map">Plant floor</a>
+    <a href="/pm" class="hbtn" data-icon="chart">PM report</a>
+    <button class="hbtn" id="voicebtn" data-icon="speaker" title="speak alerts aloud as they happen">Voice alerts off</button>
+    <select class="hbtn" id="langsel" title="alert language"></select>
+    <span class="cap">local data · offline-ready</span>
+  </div>
 </header>
 <main>
   <div class="tile aura state-healthy" id="banner">
-    <span class="cap">Machine state — fan_01</span>
+    <span class="cap">Machine state: fan_01</span>
     <span id="state-word">STANDBY</span>
     <div id="state-detail" aria-live="polite">Waiting for the first sensor event.</div>
   </div>
@@ -131,7 +160,7 @@ img.qr{width:104px;height:104px;background:#fff;border-radius:14px;padding:5px}
   </div>
 
   <div class="tile" id="sigwave">
-    <span class="cap">Live signal — vibration windows</span>
+    <span class="cap">Live signal: vibration windows</span>
     <canvas id="strip" width="660" height="110"></canvas>
   </div>
   <div class="tile aura sig" id="t-vib" style="--tint:var(--tint-sage)">
@@ -155,27 +184,37 @@ img.qr{width:104px;height:104px;background:#fff;border-radius:14px;padding:5px}
     <div id="timeline" aria-live="polite" aria-atomic="false"></div>
   </div>
   <div id="aside">
+    <div class="tile" id="voice-tile" style="display:none">
+      <span class="cap">Regional voice alert</span>
+      <div id="voice-text" style="font-size:16px;font-weight:600;color:var(--bad);line-height:1.45"></div>
+      <div id="voice-meta" class="note" style="margin-top:6px"></div>
+    </div>
     <div class="tile">
       <span class="cap">Placement policy</span>
       <div class="note">Visual confirmation runs on</div>
       <span id="placement">phone</span>
       <div id="policy-log" class="note"></div>
-      <div class="note">Thermal simulated · battery real (Battery Status API) unless overridden.</div>
+      <div class="note">Thermal is simulated. Battery is real unless overridden.</div>
     </div>
     <div class="tile">
       <span class="cap">Maintenance ticket</span>
       <div id="ticket">No open ticket.</div>
     </div>
+    <div class="tile" id="mc-tile">
+      <span class="cap">Recommendation audit</span>
+      <div class="note">SLM-drafted actions are checked before they appear here.</div>
+      <div id="mc-list"><div class="note" style="margin-top:8px">No recommendations audited yet.</div></div>
+    </div>
     <div class="tile">
       <span class="cap">Demo controls</span>
-      <label class="note" for="batt">Phone battery override — <span id="batt-val">80</span>%</label>
+      <label class="note" for="batt">Phone battery override: <span id="batt-val">80</span>%</label>
       <input type="range" id="batt" min="1" max="100" value="80" aria-valuetext="80 percent">
     </div>
     <div class="tile">
       <span class="cap">Connect</span>
       <div class="qrrow">
-        <figure><img class="qr" id="qr-phone" alt="phone app QR"><figcaption>Phone app</figcaption></figure>
-        <figure><img class="qr" id="qr-repo" alt="repo QR"><figcaption>GitHub repo</figcaption></figure>
+        <figure><img class="qr" id="qr-phone" src="/qr?text=%2Fphone%2F" alt="phone app QR"><figcaption>Phone app</figcaption></figure>
+        <figure><img class="qr" id="qr-repo" src="/qr?text=https%3A%2F%2Fgithub.com%2Fpbhatt0022%2Fdhwani" alt="repo QR"><figcaption>GitHub repo</figcaption></figure>
       </div>
     </div>
   </div>
@@ -187,6 +226,68 @@ $("qr-phone").src = "/qr?text=" + encodeURIComponent(location.origin + "/phone/"
 $("qr-repo").src = "/qr?text=" + encodeURIComponent(REPO_URL);
 
 let lastHealthyDiv = null, healthyCount = 0, loadingHistory = false, suppressTimer = null;
+
+/* ---- voicebot + regional language, synced to the analysis workflow ----
+   The hub localises canonical alerts (voice_alert events); the voicebot speaks
+   them aloud via the Web Speech API in the selected language. Fusion decisions
+   that don't get a server voice_alert (suppressed / watch) are spoken in English
+   so the whole decision workflow is audible, not just the alarms. */
+const BCP47 = {hi:"hi-IN", ta:"ta-IN", te:"te-IN", kn:"kn-IN",
+               mr:"mr-IN", bn:"bn-IN", gu:"gu-IN", en:"en-IN"};
+const VOICE = {on: localStorage.getItem("dhwani_voicebot") === "on", lang: "ta"};
+
+function speak(text, lang){
+  if (!VOICE.on || loadingHistory || !text || !("speechSynthesis" in window)) return;
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = BCP47[lang || VOICE.lang] || "en-IN";
+  speechSynthesis.cancel();
+  speechSynthesis.speak(u);
+}
+function renderVoiceBtn(){
+  const b = $("voicebtn");
+  b.textContent = VOICE.on ? "Voice alerts on" : "Voice alerts off";
+  b.classList.toggle("on", VOICE.on);
+}
+$("voicebtn").onclick = () => {
+  VOICE.on = !VOICE.on;
+  localStorage.setItem("dhwani_voicebot", VOICE.on ? "on" : "off");
+  renderVoiceBtn();
+  if (VOICE.on) speak("Voice alerts enabled.", "en");
+  else if ("speechSynthesis" in window) speechSynthesis.cancel();
+};
+renderVoiceBtn();
+
+async function initLanguages(){
+  try{
+    const d = await (await fetch("/api/languages")).json();
+    VOICE.lang = d.current;
+    $("langsel").innerHTML = Object.entries(d.languages)
+      .map(([c, n]) => `<option value="${c}"${c === d.current ? " selected" : ""}>🌐 ${n}</option>`)
+      .join("");
+  }catch(e){ /* hub unreachable — selector fills in once it connects */ }
+}
+$("langsel").onchange = e => {
+  VOICE.lang = e.target.value;
+  fetch("/api/language", {method:"POST", headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({language: VOICE.lang})}).catch(()=>{});
+};
+initLanguages();
+
+function showVoiceAlert(ev){
+  $("voice-tile").style.display = "block";
+  $("voice-text").textContent = ev.text || "";
+  $("voice-text").style.color = ev.is_forecast ? "var(--info)" : "var(--bad)";
+  $("voice-meta").textContent =
+    `${(ev.language_name || ev.language || "").toUpperCase()} · ${ev.provider || "echo"}${ev.is_forecast ? " · predictive" : ""}`;
+  if (loadingHistory) return;
+  // a real TTS clip (sarvam etc.) plays as-is; the echo placeholder defers to
+  // the browser's own speech synthesis so the alert is actually spoken
+  if (VOICE.on && ev.provider && ev.provider !== "echo" && ev.audio_url){
+    try{ new Audio(ev.audio_url).play().catch(()=>{}); }catch(e){}
+  } else {
+    speak(ev.text, ev.language);
+  }
+}
 
 /* ---- live signal wave (real vibration windows, newest at right, ▼ marker) ----
    Colors are read from the CSS custom properties, not hardcoded, so the canvas
@@ -259,7 +360,7 @@ function stateFrom(ev){
   clearTimeout(suppressTimer);
   if (ev.modality === "vibration"){
     if (ev.status === "anomaly_suspected")
-      setState("invest", "INVESTIGATING", "Vibration anomaly — requesting visual confirmation.");
+      setState("invest", "CHECKING", "Vibration anomaly detected. Requesting visual confirmation.");
     else if (!$("banner").className.includes("alert"))
       setState("healthy", "HEALTHY", "All signals within healthy baseline.");
     return;
@@ -268,7 +369,7 @@ function stateFrom(ev){
   if (ev.decision === "maintenance_alert")
     setState("alert", ev.severity === "critical" ? "CRITICAL" : "ALERT", ev.explanation);
   else if (ev.decision === "suppressed"){
-    setState("supp", "SUPPRESSED", ev.explanation);
+      setState("supp", "SUPPRESSED", ev.explanation);
     suppressTimer = setTimeout(() =>
       setState("healthy", "HEALTHY", "Transient dismissed; monitoring continues."), 6000);
   }
@@ -282,23 +383,29 @@ function stateFrom(ev){
 function line(ev){
   if (ev.event_type === "cue")
     return {dev:"AI PC", text: ev.reason, cls:"info"};
+  if (ev.event_type === "voice_alert")
+    return {dev:"AI PC", text:`Voice [${(ev.language_name || ev.language || "").toUpperCase()}]: ${ev.text}${ev.is_forecast ? " (predictive)" : ""}`, cls:"info"};
+  if (ev.event_type === "voicebot_qa")
+    return {dev:"AI PC", text:`Ask: ${ev.question}. ${ev.answer}`, cls:"info"};
+  if (ev.event_type === "sop_qa")
+    return {dev:"AI PC", text:`SOP: ${ev.question}. ${ev.answer}`, cls:"info"};
   if (ev.event_type === "policy_update")
-    return {dev:"AI PC", text:`Policy update: ${ev.task} moved ${ev.previous_placement} → ${ev.new_placement} — ${ev.reason}`, cls:"policy"};
+      return {dev:"AI PC", text:`Policy update: ${ev.task} moved ${ev.previous_placement} to ${ev.new_placement}. ${ev.reason}`, cls:"policy"};
   if (ev.event_type === "ticket")
-    return {dev:"AI PC", text:`Ticket ${ev.ticket_id} [${ev.severity.toUpperCase()}]: ${ev.recommended_action}`, cls:"alert"};
+    return {dev:"AI PC", text:`Ticket ${ev.ticket_id} [${ev.severity.toUpperCase()}]${ev.sop_reference ? ` (SOP §${ev.sop_reference})` : ""}: ${ev.recommended_action}`, cls:"alert"};
   if (ev.event_type === "fusion"){
     if (ev.decision === "maintenance_alert")
-      return {dev:"AI PC", text:`${ev.severity.toUpperCase()} severity maintenance alert — ${ev.explanation}`, cls:"alert"};
+      return {dev:"AI PC", text:`${ev.severity.toUpperCase()} maintenance alert: ${ev.explanation}`, cls:"alert"};
     if (ev.decision === "suppressed")
-      return {dev:"AI PC", text:`Alert suppressed — ${ev.explanation}`, cls:"supp"};
+      return {dev:"AI PC", text:`Alert suppressed: ${ev.explanation}`, cls:"supp"};
     if (ev.decision === "watch")
-      return {dev:"AI PC", text:`Watch [${ev.severity}] — ${ev.explanation}`, cls:"warn"};
+      return {dev:"AI PC", text:`Watch [${ev.severity}]: ${ev.explanation}`, cls:"warn"};
     return {dev:"AI PC", text: ev.explanation, cls:"ok"};
   }
   if (ev.modality === "vibration")
     return ev.status === "anomaly_suspected"
-      ? {dev:"UNO Q", text:`Vibration anomaly detected: score ${ev.anomaly_score} — ${ev.reason}`, cls:"warn"}
-      : {dev:"UNO Q", text:`Healthy — vibration score ${ev.anomaly_score}`, cls:"ok", healthy:true};
+      ? {dev:"UNO Q", text:`Vibration anomaly: score ${ev.anomaly_score}. ${ev.reason}`, cls:"warn"}
+      : {dev:"UNO Q", text:`Healthy. Vibration score ${ev.anomaly_score}`, cls:"ok", healthy:true};
   if (ev.modality === "vision")
     return {dev: ev.placement === "phone" ? "Phone" : "AI PC",
             text:`${ev.label} (vision score ${ev.vision_score}) — ${ev.reason}`,
@@ -337,20 +444,67 @@ function apply(ev){
                 : ev.decision === "watch" ? "t-warn" : "t-ok";
     $("explain-text").textContent = ev.explanation;
   }
-  if (ev.event_type === "ticket")
-    $("ticket").innerHTML = `<span class="sev sev-${ev.severity}">${ev.severity}</span> ${ev.ticket_id}<br>${ev.recommended_action}`;
+  if (ev.event_type === "ticket"){
+    // generation_path tells the judges what they are looking at: slm_checked
+    // (maker-checker SLM text), fallback_verbatim (SOP action verbatim), template
+    const src = ev.sop_reference
+      ? ` · SOP §${ev.sop_reference} · ${ev.generation_path === "slm_checked" ? "SLM checked" : "SOP verbatim"}`
+      : "";
+    $("ticket").innerHTML = `<span class="sev sev-${ev.severity}">${ev.severity}</span> ${ev.ticket_id}${src}<br>${ev.recommended_action}`;
+  }
   if (ev.event_type === "policy_update"){
     $("placement").textContent = ev.new_placement;
     $("policy-log").textContent = ev.reason;
   }
+  if (ev.event_type === "ticket" && ev.maker_checker) addMakerChecker(ev);
+  if (ev.event_type === "voice_alert") showVoiceAlert(ev);
+  // voice the parts of the workflow that don't get a server voice_alert:
+  // suppressions and watches are decisions too, and the voicebot narrates them
+  if (ev.event_type === "fusion" && (ev.decision === "suppressed" || ev.decision === "watch"))
+    speak(ev.explanation, "en");
   stateFrom(ev);
   addLine(ev);
 }
 
+/* ---- maker-checker audit sidebar ----
+   Renders one entry per ticket recommendation: the final text, the verdict
+   (approved = checker PASSed the maker SLM's draft; rejected = checker FAILed
+   it and the verbatim SOP action shipped instead; fallback = the SLM never
+   ran), and the checker's own one-line reasoning. */
+const MC_LABEL = {approved:"approved", rejected:"rejected", fallback:"fallback"};
+function addMakerChecker(ev){
+  const mc = ev.maker_checker;
+  const list = $("mc-list");
+  if (list.firstElementChild && list.firstElementChild.classList.contains("note"))
+    list.innerHTML = "";
+  const div = document.createElement("div");
+  div.className = "mc-entry";
+  const verdict = mc.verdict || "fallback";
+  const t = (ev.timestamp || "").slice(11,19);
+  let why = mc.reasoning || "";
+  // rejected entries also show what the maker drafted, so the audit is legible
+  const draft = (verdict === "rejected" && mc.maker_draft)
+    ? `<div class="mc-why"><b>maker draft (rejected):</b> ${mc.maker_draft}</div>` : "";
+  div.innerHTML =
+    `<div class="mc-head"><span class="mc-verdict mc-${verdict}">${MC_LABEL[verdict] || verdict}</span>` +
+    `<span>${ev.ticket_id || ""} · ${ev.machine_id || ""}</span><span style="margin-left:auto;color:var(--dim)">${t}</span></div>` +
+    `<div class="mc-rec">${ev.recommended_action || ""}</div>` +
+    `<div class="mc-why"><b>checker:</b> ${why}</div>` + draft;
+  if (!loadingHistory) div.classList.add("pulse");
+  list.prepend(div);
+  while (list.children.length > 12) list.lastChild.remove();
+}
+
 function updateStatus(msg){
   $("placement").textContent = msg.placement;
+  if (msg.language && msg.language !== VOICE.lang && document.activeElement !== $("langsel")){
+    VOICE.lang = msg.language;
+    if (!$("langsel").options.length) initLanguages();
+    else $("langsel").value = msg.language;
+  }
   for (const [name, d] of Object.entries(msg.devices)){
     const circ = $("c-" + name);
+    if (!circ) continue;
     if (name === "cloud"){ circ.className = "circ stretch"; continue; }
     circ.className = "circ " + (d.online ? "on" : "off");
     $("s-" + name).textContent = name === "phone" && d.battery != null
@@ -365,6 +519,7 @@ function handle(msg){
   else if (msg.type === "status") updateStatus(msg);
   else if (msg.type === "reset"){
     $("timeline").innerHTML = ""; $("ticket").textContent = "No open ticket.";
+    $("mc-list").innerHTML = '<div class="note" style="margin-top:8px">No recommendations audited yet.</div>';
     $("explain-text").textContent = "Waiting for events…"; $("explain-decision").textContent = "standby";
     hist.length = 0; drawStrip();
     setState("healthy", "STANDBY", "Waiting for the first sensor event.");
@@ -387,5 +542,6 @@ $("batt").onchange = e => fetch("/api/heartbeat", {
   body: JSON.stringify({device:"phone", battery_percent:+e.target.value, source:"demo_override"})
 });
 </script>
+<script src="/voicebot.js"></script>
 </body>
 </html>

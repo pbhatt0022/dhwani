@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dhwani — Plant Floor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:"Doto";src:url("/fonts/doto.ttf") format("truetype");
+font-weight:100 900;font-display:swap}
+@font-face{font-family:"Instrument Sans";src:url("/fonts/instrumentsans.ttf") format("truetype");
+font-weight:100 900;font-display:swap}
+:root{
+  --bg:#0d2b48;--tile:rgba(9,29,48,.72);--ink:#dcefff;--dim:#9fc6e8;
+  --ok:#9fc6e8;--warn:#ffb454;--bad:#ff5d5d;--info:#9fdcff;--acc:#9fdcff;
+  --stroke:#9fc6e8;--tint-neutral:rgba(9,29,48,.4);
+  --mono:Consolas,ui-monospace,monospace;--dot:"Doto",Consolas,monospace;
+  --sans:"Instrument Sans","Segoe UI",system-ui,sans-serif;
+  --ch-power:#9fdcff;--ch-vib:#ffe08a;--ch-temp:#ff9d9d;--ch-sound:#8fe0b0}
+*{box-sizing:border-box}
+html{min-height:100%;overflow-y:auto}
+body{min-height:100%;margin:0;color:var(--ink);font:15px/1.5 var(--sans);
+  background:#0d2b48;
+  background-image:linear-gradient(rgba(160,200,235,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(160,200,235,.05) 1px,transparent 1px),linear-gradient(rgba(160,200,235,.1) 1px,transparent 1px),linear-gradient(90deg,rgba(160,200,235,.1) 1px,transparent 1px);
+  background-size:20px 20px,20px 20px,100px 100px,100px 100px}
+
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;
+max-width:1500px;margin:0 auto;padding:22px 20px 6px}
+.hleft{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+#wordmark{font:900 22px var(--dot);letter-spacing:.14em}
+#wordmark small{font:400 14px var(--sans);letter-spacing:0;color:var(--dim);margin-left:12px}
+.cap{font:600 11px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+a.back,.hctl{color:var(--dim);text-decoration:none;font:600 12px var(--mono);letter-spacing:.08em;
+border:1px solid rgba(159,198,232,.4);border-radius:999px;padding:8px 14px;transition:all .2s;
+background:none;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+a.back:hover,.hctl:hover,.hctl.on{color:var(--ink);border-color:var(--ink)}
+a.back:focus-visible,.hctl:focus-visible,.btn:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+select.hctl{background:var(--tile)}
+select.hctl option{background:#0e3050;color:var(--ink)}
+.back[data-icon]::before,.hctl[data-icon]::before{content:"";width:14px;height:14px;background:currentColor;display:inline-block;flex:none}
+[data-icon=dashboard]::before{clip-path:polygon(6% 6%,44% 6%,44% 44%,6% 44%,6% 6%,56% 6%,94% 6%,94% 44%,56% 44%,56% 6%,6% 56%,44% 56%,44% 94%,6% 94%,6% 56%,56% 56%,94% 56%,94% 94%,56% 94%,56% 56%)}
+[data-icon=chart]::before{clip-path:polygon(6% 88%,6% 58%,24% 58%,24% 88%,38% 88%,38% 28%,56% 28%,56% 88%,70% 88%,70% 10%,88% 10%,88% 88%)}
+[data-icon=speaker]::before{clip-path:polygon(7% 36%,28% 36%,54% 14%,54% 86%,28% 64%,7% 64%)}
+[data-icon=mic]::before{clip-path:polygon(38% 4%,62% 4%,62% 54%,38% 54%,38% 4%,28% 42%,28% 62%,44% 76%,44% 92%,56% 92%,56% 76%,72% 62%,72% 42%,82% 42%,82% 66%,60% 86%,60% 100%,40% 100%,40% 86%,18% 66%,18% 42%,28% 42%)}
+
+main{display:grid;grid-template-columns:repeat(12,1fr);gap:14px;max-width:1500px;margin:0 auto;padding:14px 20px 28px}
+.tile{border-radius:12px;background:var(--tile);border:1.5px solid var(--stroke);padding:20px 22px;overflow:hidden;min-width:0}
+.tile>.cap{display:block;margin-bottom:10px}
+
+/* floor canvas: irregular plant top-view, scaled to fit */
+#floor-tile{grid-column:1 / -1}
+#floor{position:relative;width:100%;overflow:auto}
+#stage{position:relative;width:1180px;height:660px;transform-origin:0 0;
+background-image:linear-gradient(rgba(160,200,235,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(160,200,235,.05) 1px,transparent 1px),linear-gradient(rgba(160,200,235,.11) 1px,transparent 1px),linear-gradient(90deg,rgba(160,200,235,.11) 1px,transparent 1px);
+background-size:22px 22px,22px 22px,110px 110px,110px 110px;border:1px solid rgba(159,198,232,.28);border-radius:8px}
+#links{position:absolute;inset:0;width:1180px;height:660px;pointer-events:none}
+
+.unit{position:absolute}
+.unit[data-id]{cursor:pointer}
+.uglow{position:absolute;inset:-14px;border-radius:22px;background:radial-gradient(circle,rgba(240,98,90,.5),transparent 70%);
+filter:blur(12px);opacity:0;transition:opacity .3s;pointer-events:none}
+.unit.alert .uglow{opacity:.6;animation:pulseop 2.3s ease-in-out infinite}
+@keyframes pulseop{0%,100%{opacity:.34}50%{opacity:.72}}
+.block{position:absolute;background:rgba(159,198,232,.05);border:1.5px solid var(--stroke);border-radius:7px;transition:border-color .25s,background-color .25s}
+.unit.ok .block{border-color:rgba(159,198,232,.68);background:rgba(159,198,232,.05)}
+.unit.alert .block{border-color:var(--bad);background:linear-gradient(90deg,rgba(255,93,93,.2),rgba(255,93,93,.06))}
+.unit.watch .block{border-color:var(--warn);background:rgba(255,180,84,.1)}
+.unit[data-id]:hover .block{border-color:#dcefff}
+.equip .block{background:rgba(159,198,232,.03);border-color:rgba(159,198,232,.5)}
+
+/* live connection pill */
+.live-pill{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:999px;
+font:600 10px var(--mono);letter-spacing:.1em;border:1.5px solid;transition:all .3s}
+.live-pill .live-dot{width:8px;height:8px;border-radius:50%;flex:none}
+.live-pill.offline{color:var(--dim);border-color:rgba(159,198,232,.4)}
+.live-pill.offline .live-dot{background:var(--dim)}
+.live-pill.online{color:#7fe0a8;border-color:rgba(127,224,168,.5)}
+.live-pill.online .live-dot{background:#7fe0a8;animation:pulseop 1.6s ease-in-out infinite}
+/* live feed rows */
+.feed-row{display:flex;gap:9px;align-items:baseline;padding:6px 0;border-bottom:1px solid rgba(159,198,232,.12);font:400 12px var(--sans)}
+.feed-row .fr-mid{font:600 11px var(--mono);letter-spacing:.04em;color:var(--dim);flex:none;min-width:52px}
+.feed-row .fr-msg{color:var(--ink);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.feed-row.alert .fr-msg{color:#ffb3b3}.feed-row.watch .fr-msg{color:var(--warn)}
+.feed-row.forecast .fr-msg{color:var(--info)}.feed-row.voice .fr-msg{color:#7fe0a8}
+.ulabel{position:absolute;left:10px;top:8px;display:flex;align-items:center;gap:7px;white-space:nowrap;
+font:700 11px var(--dot);letter-spacing:.08em;color:var(--dim);z-index:5}
+.ulabel::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--dim);flex:none}
+.unit.ok .ulabel{color:#dcefff}.unit.ok .ulabel::before{background:#9fc6e8}
+.unit.watch .ulabel{color:var(--warn)}.unit.watch .ulabel::before{background:var(--warn)}
+.unit.alert .ulabel{color:#ffb3b3}.unit.alert .ulabel::before{background:var(--bad)}
+.equip .ulabel{font:600 9px var(--mono);letter-spacing:.16em;color:rgba(154,154,162,.55)}
+.ustat{font:600 8px var(--mono);letter-spacing:.14em;text-transform:uppercase}
+
+.fan{position:absolute;border-radius:50%;border:1.5px solid var(--stroke);
+background:radial-gradient(circle at 50% 45%,rgba(159,198,232,.14),rgba(159,198,232,.03));transition:transform .2s;z-index:4}
+.unit[data-id]:hover .fan{transform:scale(1.05)}
+.unit.ok .fan{border-color:rgba(159,198,232,.72);background:radial-gradient(circle at 50% 45%,rgba(159,198,232,.18),rgba(159,198,232,.04))}
+.unit.watch .fan{border-color:var(--warn);background:rgba(255,180,84,.12)}
+.unit.alert .fan{border-color:var(--bad);background:radial-gradient(circle,rgba(255,93,93,.28),rgba(255,93,93,.08))}
+.blades{position:absolute;inset:9px;border-radius:50%;
+-webkit-mask:radial-gradient(circle,transparent 16%,#000 23%,#000 90%,transparent 100%);
+mask:radial-gradient(circle,transparent 16%,#000 23%,#000 90%,transparent 100%);
+background:repeating-conic-gradient(from 0deg,rgba(190,222,250,.5) 0deg 10deg,rgba(190,222,250,0) 10deg 40deg);
+animation:spin 2.8s linear infinite}
+.unit.alert .blades{background:repeating-conic-gradient(from 0deg,rgba(255,150,150,.62) 0deg 10deg,rgba(255,150,150,0) 10deg 40deg);animation-duration:4.4s}
+.unit.watch .blades{background:repeating-conic-gradient(from 0deg,rgba(224,165,62,.5) 0deg 10deg,rgba(224,165,62,0) 10deg 40deg)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.grille{position:absolute;inset:4px;border-radius:50%;border:1px solid rgba(154,154,162,.16);
+background:repeating-conic-gradient(from 0deg,rgba(236,236,238,.05) 0deg .7deg,transparent .7deg 12deg);pointer-events:none}
+.hub{position:absolute;left:50%;top:50%;width:15%;height:15%;transform:translate(-50%,-50%);border-radius:50%;background:#dcefff}
+.unit.alert .hub{background:#ffdede}
+
+/* summary aside */
+#aside{grid-column:1 / -1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.count{display:flex;justify-content:space-between;align-items:baseline;font:600 13px var(--mono);letter-spacing:.04em;margin-top:6px}
+.count b{font:800 22px var(--dot)}
+.legend{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:12.5px;color:var(--dim)}
+.swatch{width:16px;height:16px;border-radius:50%;flex:none;border:1.5px solid currentColor;background:currentColor}
+.note{font-size:12px;color:var(--dim);line-height:1.5}
+
+/* popover */
+#pop{position:absolute;z-index:60;width:246px;transform:translate(-50%,calc(-100% - 16px));
+background:#0e3050;border:1.5px solid var(--stroke);border-radius:10px;padding:15px;box-shadow:0 18px 44px rgba(0,0,0,.5);display:none}
+#pop.show{display:block}
+#pop .row{display:flex;justify-content:space-between;align-items:baseline}
+#pop h4{margin:0;font:700 15px var(--dot);letter-spacing:.05em}
+#pop .x{cursor:pointer;color:var(--dim);font-size:15px;line-height:1}
+#pop .badge{display:inline-flex;align-items:center;gap:7px;margin-top:11px;padding:5px 10px;border-radius:8px;
+font:600 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;border:1px solid currentColor}
+#pop .msg{margin-top:11px;font-size:12.5px;color:var(--dim);line-height:1.5}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:13px;cursor:pointer;padding:10px;border-radius:10px;
+font:700 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;border:none}
+.btn.alert{background:var(--bad);color:#2a0e12} .btn.alert:hover{filter:brightness(1.08)}
+.btn.plain{background:rgba(159,198,232,.18);color:var(--ink)} .btn.plain:hover{filter:brightness(1.15)}
+
+/* live analysis drawer */
+#drawer{position:fixed;top:0;right:0;height:100%;width:460px;max-width:94vw;z-index:90;background:#0a2238;
+border-left:1.5px solid var(--stroke);box-shadow:-24px 0 50px rgba(0,0,0,.45);transform:translateX(103%);
+transition:transform .38s cubic-bezier(.4,0,.2,1);overflow-y:auto}
+#drawer.open{transform:translateX(0)}
+#drawer .inner{padding:24px 26px}
+#drawer .dhead{display:flex;justify-content:space-between;align-items:flex-start}
+#drawer h2{margin:8px 0 0;font:800 24px var(--dot);letter-spacing:.04em}
+#drawer .x{cursor:pointer;color:var(--dim);font-size:20px;line-height:1}
+.badge2{display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding:6px 12px;border-radius:8px;
+font:600 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;border:1px solid currentColor}
+.panel{margin-top:18px;border:1px solid rgba(159,198,232,.25);border-radius:8px;background:rgba(13,43,72,.5);padding:12px}
+.plabel{font:600 9px var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--dim);margin-bottom:8px}
+.metrics{margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.metric{border:1px solid rgba(159,198,232,.22);border-radius:8px;background:rgba(13,43,72,.4);padding:11px 12px}
+.metric .k{font:600 8px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+.metric .v{margin-top:5px;font:450 18px var(--sans)}
+.metric .v small{font-size:11px;color:var(--dim)}
+.diag{margin-top:16px;border:1.5px solid var(--bad);border-radius:8px;background:rgba(255,93,93,.12);padding:13px}
+.diag .k{font:600 8px var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--bad)}
+.diag .t{margin-top:7px;font-size:13px;line-height:1.55}
+.diag.okv{border-color:#7fe0a8;background:rgba(127,224,168,.08)}
+.diag.okv .k{color:#7fe0a8}
+/* attribution bars */
+.attr-row{display:grid;grid-template-columns:96px 1fr 46px;gap:8px;align-items:center;margin-top:7px;
+font:600 10px var(--mono);letter-spacing:.05em}
+.attr-track{position:relative;height:9px;border-radius:5px;background:rgba(159,198,232,.12)}
+.attr-fill{position:absolute;left:0;top:0;bottom:0;border-radius:5px}
+.attr-val{color:var(--dim);text-align:right}
+/* live score strip */
+#d-scorebar{position:relative;height:10px;border-radius:5px;margin-top:6px;
+background:linear-gradient(90deg,rgba(159,198,232,.25),#ffb454 55%,#ff5d5d)}
+#d-scoremark{position:absolute;top:-4px;width:3px;height:18px;background:#fff;border-radius:2px;transition:left .4s}
+.spike-flash{display:inline-block;margin-left:8px;color:var(--bad);font:700 10px var(--mono);letter-spacing:.12em}
+@media (max-width:900px){#aside{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hleft">
+  <div id="wordmark">DHWANI<small>plant floor: condenser fleet</small></div>
+    <span id="live-pill" class="live-pill offline" title="live backend connection">
+      <span class="live-dot"></span><span id="live-text">CONNECTING…</span>
+    </span>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+    <a class="back" href="/pm" data-icon="chart">PM report</a>
+    <button id="voicebtn" class="hctl" data-icon="speaker" title="speak alerts aloud as they happen">Voice alerts off</button>
+    <select id="langsel" class="hctl" title="alert language"></select>
+    <a class="back" href="/" data-icon="dashboard">Control room</a>
+  </div>
+</header>
+<main>
+  <div class="tile" id="floor-tile">
+    <span class="cap">Plant floor: live CSV stream. Click a fan for factor analysis.</span>
+    <div id="floor"><div id="stage"><svg id="links" viewBox="0 0 1180 660" fill="none" stroke="rgba(159,198,232,.34)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></svg></div></div>
+  </div>
+  <div id="aside">
+    <div class="tile">
+      <span class="cap">Fleet summary</span>
+      <div class="count"><span>Machines</span><b id="c-total">n/a</b></div>
+      <div class="count"><span style="color:var(--ok)">Healthy</span><b id="c-ok" style="color:var(--ok)">n/a</b></div>
+      <div class="count"><span style="color:var(--warn)">Watch</span><b id="c-watch" style="color:var(--warn)">n/a</b></div>
+      <div class="count"><span style="color:var(--bad)">Alert</span><b id="c-alert" style="color:var(--bad)">n/a</b></div>
+    </div>
+    <div class="tile" id="voice-tile" style="display:none">
+      <span class="cap">Regional alert</span>
+      <div id="voice-text" style="font:600 15px var(--sans);color:var(--bad);line-height:1.45;margin-top:4px"></div>
+      <div id="voice-meta" style="font:600 10px var(--mono);letter-spacing:.08em;color:var(--dim);margin-top:8px"></div>
+    </div>
+    <div class="tile">
+      <span class="cap">Live event feed</span>
+      <div id="feed" style="max-height:220px;overflow:auto;margin-top:4px">
+        <div class="feed-empty" style="font:400 12px var(--sans);color:var(--dim)">Waiting for live packets…</div>
+      </div>
+    </div>
+    <div class="tile">
+      <span class="cap">Legend</span>
+      <div class="legend" style="color:var(--ok)"><span class="swatch"></span><span style="color:var(--dim)">Healthy: within baseline</span></div>
+      <div class="legend" style="color:var(--warn)"><span class="swatch"></span><span style="color:var(--dim)">Watch: packet flagged or spike</span></div>
+      <div class="legend" style="color:var(--bad)"><span class="swatch"></span><span style="color:var(--dim)">Alert: over healthy-max cutoff</span></div>
+      <div class="note" style="margin-top:14px">The hub replays the workflow fleet's recorded 4-channel
+        CSVs as a live stream. The final detector scores each packet and shows which factor drove the decision.</div>
+    </div>
+  </div>
+</main>
+
+<div id="pop">
+  <div class="row"><h4 id="pop-id"></h4><span class="x" onclick="closePop()">✕</span></div>
+  <span class="badge" id="pop-badge"></span>
+  <div class="msg" id="pop-msg"></div>
+  <div id="pop-cta"></div>
+</div>
+
+<div id="drawer">
+  <div class="inner">
+    <div class="dhead">
+      <div>
+        <div class="cap">Live packet analysis · final detector</div>
+        <h2 id="d-id"></h2>
+      </div>
+      <span class="x" onclick="closeDrawer()">✕</span>
+    </div>
+    <span class="badge2" id="d-badge"></span>
+    <div class="panel"><div class="plabel">Anomaly score · this packet <span class="spike-flash" id="d-spike" style="display:none">SPIKE</span></div>
+      <div style="display:flex;align-items:baseline;gap:10px">
+        <span id="d-score" style="font:800 30px var(--dot)">n/a</span>
+        <span class="note">0.5 = detector flag threshold (robust z = 4)</span>
+      </div>
+      <div id="d-scorebar"><span id="d-scoremark" style="left:0%"></span></div>
+    </div>
+    <div class="panel"><div class="plabel">Per-factor attribution: packet drivers</div>
+      <div id="d-attr"></div>
+    </div>
+    <div class="panel"><div class="plabel">Score history (streamed packets)</div>
+      <svg id="d-spark" viewBox="0 0 400 90" preserveAspectRatio="none" style="display:block;width:100%;height:90px"></svg>
+    </div>
+    <div class="metrics" id="d-metrics"></div>
+    <div class="diag" id="d-diag"><div class="k" id="d-diagk">Diagnosis</div><div class="t" id="d-diagt"></div></div>
+    <a class="btn plain" id="d-pmlink" href="/pm" style="text-decoration:none">Open PM report</a>
+  </div>
+</div>
+
+<script>
+/* ---------------- plant layout: 7 monitored fans (the workflow fleet) +
+   fan-less equipment. Machine statuses come from the hub's live CSV stream. ---------------- */
+const UNITS = [
+  // ---- band 1 (top) ----
+  {id:"fan_01", x:34,  y:24,  w:230, h:158, blocks:[[0,0,230,124],[0,108,150,50]], fan:[40,20,108]},
+  {name:"SKID A",      x:284, y:24,  w:150, h:96,  blocks:[[0,0,150,96],[128,22,22,54]]},
+  {name:"SEP B-2",     x:284, y:132, w:150, h:110, blocks:[[0,0,150,110],[0,0,60,110]]},
+  {id:"fan_02", x:452, y:24,  w:246, h:180, blocks:[[0,0,246,132],[30,120,190,60],[218,20,28,100]], fan:[26,18,104]},
+  {name:"PANEL",       x:716, y:24,  w:120, h:88,  blocks:[[0,0,120,88]]},
+  {id:"fan_03", x:716, y:124, w:196, h:150, blocks:[[0,0,196,150],[168,26,28,92]], fan:[30,22,104]},
+  {id:"fan_04", x:930, y:24,  w:216, h:130, blocks:[[0,0,216,110],[70,96,146,34]], fan:[62,16,96]},
+  {name:"COMP C-1",    x:958, y:168, w:188, h:104, blocks:[[0,0,188,104],[150,20,38,64]]},
+  // ---- band 2 (mid) ----
+  {name:"PUMP HOUSE",  x:34,  y:300, w:150, h:118, blocks:[[0,0,150,118],[0,0,56,118]]},
+  {id:"fan_05", x:200, y:300, w:214, h:150, blocks:[[0,0,214,122],[54,108,160,42]], fan:[56,22,98]},
+  {name:"HX-4",        x:432, y:300, w:150, h:94,  blocks:[[0,0,150,94],[120,18,30,58]]},
+  {id:"fan_06", x:600, y:300, w:198, h:150, blocks:[[0,0,198,150],[168,28,30,84]], fan:[26,22,102]},
+  {name:"SURGE DRUM",  x:816, y:300, w:130, h:150, blocks:[[0,0,130,150]]},
+  {id:"fan_07", x:962, y:300, w:184, h:150, blocks:[[0,0,184,128],[24,114,160,36]], fan:[28,18,98]},
+  // ---- band 3 (bottom) ----
+  {name:"FAN 8 · SPARE", x:34, y:490, w:222, h:150, blocks:[[0,0,222,150],[70,0,150,40]]},
+  {name:"SKID D",      x:274, y:490, w:150, h:110, blocks:[[0,0,150,110],[128,22,22,64]]},
+  {name:"FILTER BANK", x:442, y:490, w:200, h:96,  blocks:[[0,0,200,96],[0,74,140,22]]},
+  {name:"MCC-2",       x:660, y:490, w:130, h:118, blocks:[[0,0,130,118],[104,0,26,118]]},
+  {name:"HX-5",        x:808, y:490, w:150, h:110, blocks:[[0,0,150,110],[120,20,30,62]]},
+  {name:"TANK T-3",    x:976, y:490, w:170, h:150, blocks:[[0,0,170,120],[54,106,116,44]]},
+];
+const CONNECTORS = `
+  <path d="M34 282 H1146"></path>
+  <path d="M34 472 H1146"></path>
+  <path d="M148 182 V282 M544 204 V282 M804 274 V282 M1010 154 V282"></path>
+  <path d="M120 300 V282 M300 300 V282 M690 300 V282 M1050 300 V282"></path>
+  <path d="M120 490 V472 M300 490 V472 M540 490 V472 M880 490 V472 M1050 490 V472"></path>
+  <g fill="rgba(159,198,232,.55)" stroke="none">
+    <circle cx="34" cy="282" r="3"></circle><circle cx="1146" cy="282" r="3"></circle>
+    <circle cx="34" cy="472" r="3"></circle><circle cx="1146" cy="472" r="3"></circle>
+    <circle cx="148" cy="282" r="2.4"></circle><circle cx="544" cy="282" r="2.4"></circle><circle cx="1010" cy="282" r="2.4"></circle>
+    <circle cx="120" cy="282" r="2.4"></circle><circle cx="690" cy="282" r="2.4"></circle>
+    <circle cx="120" cy="472" r="2.4"></circle><circle cx="540" cy="472" r="2.4"></circle><circle cx="880" cy="472" r="2.4"></circle>
+  </g>`;
+
+const CHANNELS = ["power_w","accel_rms_g","temp_c","sound_dba"];
+const CH_NAME = {power_w:"power", accel_rms_g:"vibration", temp_c:"temp", sound_dba:"sound"};
+const CH_UNIT = {power_w:"W", accel_rms_g:"g", temp_c:"°C", sound_dba:"dBA"};
+const CH_COLOR = {power_w:"var(--ch-power)", accel_rms_g:"var(--ch-vib)",
+                  temp_c:"var(--ch-temp)", sound_dba:"var(--ch-sound)"};
+const MLABEL={fan_01:"PUMP 1",fan_02:"PUMP 2",fan_03:"PUMP 3",fan_04:"PUMP 4",
+  fan_05:"PUMP 5",fan_06:"PUMP 6",fan_07:"PUMP 7",fan_08:"PUMP 8"};
+function mlabel(id){return MLABEL[id]||(id||"").toUpperCase();}
+
+/* state per machine: pm summary (verdict/fault), latest streamed packet,
+   score history, current status */
+const state = {};
+UNITS.filter(u=>u.id).forEach(u=>{ state[u.id]={unit:u, pm:null, latest:null, scores:[], status:null}; });
+let drawerFor = null;
+
+function unitHTML(u){
+  const blocks=u.blocks.map(b=>`<div class="block" style="left:${b[0]}px;top:${b[1]}px;width:${b[2]}px;height:${b[3]}px"></div>`).join("");
+  const fan=u.fan?`<div class="fan" style="left:${u.fan[0]}px;top:${u.fan[1]}px;width:${u.fan[2]}px;height:${u.fan[2]}px"><div class="blades"></div><div class="grille"></div><div class="hub"></div></div>`:"";
+  const name=(u.id||u.name||"").toUpperCase();
+  const label=`<div class="ulabel">${name}<span class="ustat"></span></div>`;
+  return `<div class="unit ${u.fan?"":"equip"}" ${u.id?`data-id="${u.id}"`:""} style="left:${u.x}px;top:${u.y}px;width:${u.w}px;height:${u.h}px"><div class="uglow"></div>${blocks}${fan}${label}</div>`;
+}
+
+function fit(){
+  const floor=document.getElementById("floor"), stage=document.getElementById("stage");
+  const s=Math.min(1, floor.clientWidth/1180);
+  stage.style.transform=`scale(${s})`;
+  floor.style.height=(660*s)+"px";
+}
+
+function setStatus(mid, status){
+  const st=state[mid];
+  if(!st || st.status===status) return;
+  st.status=status;
+  const el=document.querySelector(`.unit[data-id="${mid}"]`);
+  if(el){
+    el.classList.remove("ok","watch","alert");
+    el.classList.add(status);
+    const us=el.querySelector(".ustat");
+    if(us){
+      if(status==="alert"){us.textContent="fault";us.style.color="var(--bad)";}
+      else if(status==="watch"){us.textContent="watch";us.style.color="var(--warn)";}
+      else {us.textContent="";}
+    }
+  }
+  recount();
+}
+
+function recount(){
+  let ok=0,watch=0,alert=0,total=0;
+  for(const id in state){
+    total++;
+    const s=state[id].status||"ok";
+    if(s==="alert")alert++; else if(s==="watch")watch++; else ok++;
+  }
+  const set=(k,v)=>{const e=document.getElementById(k); if(e)e.textContent=v;};
+  set("c-total",total); set("c-ok",ok); set("c-watch",watch); set("c-alert",alert);
+}
+
+async function build(){
+  const stage=document.getElementById("stage");
+  document.getElementById("links").innerHTML=CONNECTORS;
+  stage.insertAdjacentHTML("beforeend", UNITS.map(unitHTML).join(""));
+  fit(); window.addEventListener("resize", fit);
+  stage.querySelectorAll(".unit[data-id]").forEach(el=>{
+    el.onclick=(e)=>openPop(el.dataset.id, el.querySelector(".fan"), e);
+  });
+  recount();
+  loadPM();
+}
+
+/* baseline statuses + fault causes from the hub's PM analysis (final detector
+   verdicts over the full recordings); the stream then animates on top */
+async function loadPM(){
+  try{
+    const d = await (await fetch("/api/pm")).json();
+    if(!d.ready){ setTimeout(loadPM, 3000); return; }
+    for(const m of d.machines){
+      if(!state[m.machine_id]) continue;
+      state[m.machine_id].pm = m;
+      if(!state[m.machine_id].latest)
+        setStatus(m.machine_id, m.verdict==="ANOMALOUS" ? "alert" : "ok");
+    }
+  }catch(e){ setTimeout(loadPM, 3000); }
+}
+
+/* ---------------- popover ---------------- */
+const pop=document.getElementById("pop");
+const STLABEL={ok:"Healthy",watch:"Watch",alert:"Anomalous"};
+function openPop(id, fanEl, e){
+  e.stopPropagation();
+  const st=state[id];
+  const r=fanEl.getBoundingClientRect();
+  pop.style.left=(window.scrollX+r.left+r.width/2)+"px";
+  pop.style.top=(window.scrollY+r.top)+"px";
+  document.getElementById("pop-id").textContent=mlabel(id);
+  const s=st.status||"ok";
+  const badge=document.getElementById("pop-badge");
+  const col = s==="alert"?"var(--bad)":s==="watch"?"var(--warn)":"var(--ok)";
+  badge.style.color=col;
+  const score = st.latest ? ` · score ${st.latest.score.toFixed(2)}` : "";
+  badge.innerHTML=`<span class="dot"></span>${STLABEL[s]}${score}`;
+  const pm=st.pm;
+  document.getElementById("pop-msg").textContent =
+    pm ? (pm.verdict==="ANOMALOUS"
+      ? `${pm.fault_code}: ${pm.faulted_channel_labels.join(", ") || pm.spike_events+" spike events"}. Maintenance ${pm.maintenance}.`
+      : "All channels within their healthy-fleet cutoffs.")
+    : "Awaiting analysis…";
+  document.getElementById("pop-cta").innerHTML =
+    `<button class="btn ${s==="alert"?"alert":"plain"}" onclick="openDrawer('${id}')">Open live analysis</button>`;
+  pop.classList.add("show");
+}
+function closePop(){pop.classList.remove("show");}
+document.addEventListener("click",()=>closePop());
+pop.addEventListener("click",e=>e.stopPropagation());
+
+/* ---------------- live analysis drawer ---------------- */
+function openDrawer(id){
+  closePop();
+  drawerFor=id;
+  document.getElementById("d-id").textContent=mlabel(id);
+  renderDrawer();
+  document.getElementById("drawer").classList.add("open");
+}
+function closeDrawer(){document.getElementById("drawer").classList.remove("open");drawerFor=null;}
+
+function renderDrawer(){
+  const st=state[drawerFor];
+  if(!st) return;
+  const s=st.status||"ok";
+  const badge=document.getElementById("d-badge");
+  badge.style.color = s==="alert"?"var(--bad)":s==="watch"?"var(--warn)":"#7fe0a8";
+  badge.innerHTML=`<span class="dot"></span>${s==="alert"?"Anomaly: over healthy-max cutoff":s==="watch"?"Watch: packet flagged":"Healthy"}`;
+
+  const p=st.latest;
+  document.getElementById("d-score").textContent = p ? p.score.toFixed(2) : "n/a";
+  document.getElementById("d-scoremark").style.left = p ? Math.min(99, p.score*100)+"%" : "0%";
+  document.getElementById("d-spike").style.display = p && p.spike ? "inline-block" : "none";
+
+  // per-factor attribution bars
+  document.getElementById("d-attr").innerHTML = p ? CHANNELS.map(c=>{
+    const share=p.attribution[c]||0, z=p.channel_z[c];
+    return `<div class="attr-row"><span style="color:${CH_COLOR[c]}">${CH_NAME[c]}</span>
+      <span class="attr-track"><span class="attr-fill" style="width:${Math.round(share*100)}%;background:${CH_COLOR[c]}"></span></span>
+      <span class="attr-val">${Math.round(share*100)}%</span></div>
+      <div class="note" style="margin:1px 0 4px 104px">robust z ${z.toFixed(1)}</div>`;
+  }).join("") : '<div class="note">Waiting for the first streamed packet…</div>';
+
+  // sparkline of streamed scores
+  const sc=st.scores;
+  const svg=document.getElementById("d-spark");
+  if(sc.length>1){
+    const W=400,H=90,pad=4;
+    const x=i=>pad+i/(Math.max(sc.length,120)-1)*(W-2*pad);
+    const y=v=>H-pad-v*(H-2*pad);
+    const pts=sc.map((v,i)=>`${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+    svg.innerHTML=`<line x1="0" y1="${y(0.5)}" x2="${W}" y2="${y(0.5)}" stroke="rgba(255,180,84,.5)" stroke-dasharray="4,4"/>
+      <polyline points="${pts}" fill="none" stroke="#9fdcff" stroke-width="1.3"/>`;
+  } else svg.innerHTML="";
+
+  // live channel values
+  document.getElementById("d-metrics").innerHTML = p ? CHANNELS.map(c=>
+    `<div class="metric"><div class="k" style="color:${CH_COLOR[c]}">${CH_NAME[c]}</div>
+     <div class="v">${p.values[c]}<small> ${CH_UNIT[c]}</small></div></div>`).join("") : "";
+
+  // diagnosis from the PM verdict
+  const pm=st.pm, diag=document.getElementById("d-diag");
+  if(pm && pm.verdict==="ANOMALOUS"){
+    diag.classList.remove("okv");
+    document.getElementById("d-diagk").textContent="Diagnosis";
+    document.getElementById("d-diagt").textContent =
+      `${pm.fault_code}. ${pm.fault_reason}. `
+      + (pm.faulted_channel_labels.length ? `Faulted channels: ${pm.faulted_channel_labels.join(", ")}. ` : "")
+      + (pm.spike_events>1 ? `${pm.spike_events} cross-channel spike events. ` : "")
+      + `Maintenance ${pm.maintenance}.`;
+  } else if(pm){
+    diag.classList.add("okv");
+    document.getElementById("d-diagk").textContent="Healthy";
+    document.getElementById("d-diagt").textContent =
+      "All channel flag-rates below their healthy-fleet cutoffs; no spike events. "
+      + "No maintenance needed within the 14-day forecast horizon.";
+  } else {
+    document.getElementById("d-diagt").textContent="Awaiting analysis…";
+  }
+}
+
+/* ---------------- voicebot + regional language (same controls as home) ---------------- */
+const BCP47={hi:"hi-IN",ta:"ta-IN",te:"te-IN",kn:"kn-IN",mr:"mr-IN",bn:"bn-IN",gu:"gu-IN",en:"en-IN"};
+const VOICE={on:localStorage.getItem("dhwani_voicebot")==="on",lang:"ta"};
+const LIVE={connected:false,lastAudio:null,replaying:false};
+
+function speak(text,lang){
+  if(!VOICE.on||LIVE.replaying||!text||!("speechSynthesis" in window))return;
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang=BCP47[lang||VOICE.lang]||"en-IN";
+  speechSynthesis.cancel();speechSynthesis.speak(u);
+}
+function renderVoiceBtn(){
+  const b=document.getElementById("voicebtn");
+  b.textContent=VOICE.on?"Voice alerts on":"Voice alerts off";
+  b.classList.toggle("on",VOICE.on);
+}
+document.getElementById("voicebtn").onclick=()=>{
+  VOICE.on=!VOICE.on;
+  localStorage.setItem("dhwani_voicebot",VOICE.on?"on":"off");
+  renderVoiceBtn();
+  if(VOICE.on)speak("Voice alerts enabled.","en");
+  else if("speechSynthesis" in window)speechSynthesis.cancel();
+};
+renderVoiceBtn();
+
+async function initLanguages(){
+  try{
+    const d=await (await fetch("/api/languages")).json();
+    VOICE.lang=d.current;
+    document.getElementById("langsel").innerHTML=Object.entries(d.languages)
+      .map(([c,n])=>`<option value="${c}"${c===d.current?" selected":""}>🌐 ${n}</option>`).join("");
+  }catch(e){/* hub unreachable: selector fills in once it connects */}
+}
+document.getElementById("langsel").onchange=e=>{
+  VOICE.lang=e.target.value;
+  fetch("/api/language",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({language:VOICE.lang})}).catch(()=>{});
+};
+initLanguages();
+
+function setLivePill(on, text){
+  const pill=document.getElementById("live-pill"), txt=document.getElementById("live-text");
+  pill.classList.toggle("online",on); pill.classList.toggle("offline",!on);
+  txt.textContent = text || (on ? "LIVE · hub connected" : "OFFLINE · retrying");
+  LIVE.connected=on;
+}
+
+function pushFeed(kind, mid, msg){
+  const feed=document.getElementById("feed");
+  const empty=feed.querySelector(".feed-empty"); if(empty)empty.remove();
+  const row=document.createElement("div");
+  row.className="feed-row "+kind;
+  row.innerHTML=`<span class="fr-mid">${mlabel(mid)}</span><span class="fr-msg">${msg}</span>`;
+  feed.insertBefore(row, feed.firstChild);
+  while(feed.children.length>40) feed.removeChild(feed.lastChild);
+}
+
+function showVoiceAlert(v){
+  const tile=document.getElementById("voice-tile");
+  tile.style.display="block";
+  document.getElementById("voice-text").textContent=v.text||"";
+  document.getElementById("voice-text").style.color = v.is_forecast ? "var(--info)" : "var(--bad)";
+  document.getElementById("voice-meta").textContent=
+    `${(v.language_name||v.language||"").toUpperCase()} · ${v.provider||"echo"}${v.is_forecast?" · predictive":""}`;
+  if(!VOICE.on||LIVE.replaying)return;
+  if(v.provider && v.provider!=="echo" && v.audio_url && v.audio_url!==LIVE.lastAudio){
+    LIVE.lastAudio=v.audio_url;
+    try{ new Audio(v.audio_url).play().catch(()=>{}); }catch(e){}
+  } else {
+    speak(v.text, v.language);
+  }
+}
+
+/* ---------------- the live CSV stream ---------------- */
+function applyFleet(msg){
+  setLivePill(true, `LIVE · streaming day ${msg.day} · ${msg.timestamp.slice(11,16)}`);
+  for(const p of msg.packets){
+    const st=state[p.machine_id];
+    if(!st) continue;
+    const prev=st.status;
+    st.latest=p;
+    st.scores.push(p.score);
+    if(st.scores.length>120) st.scores.shift();
+    setStatus(p.machine_id, p.status);
+    if(p.spike && !LIVE.replaying)
+      pushFeed("watch", p.machine_id, `Spike: cross-channel score ${p.score.toFixed(2)}`);
+    if(prev && prev!==p.status && p.status!=="ok" && !LIVE.replaying){
+      const worst=CHANNELS.reduce((a,b)=>p.attribution[a]>=p.attribution[b]?a:b);
+      pushFeed(p.status==="alert"?"alert":"watch", p.machine_id,
+        `${p.status==="alert"?"over healthy-max cutoff":"packet flagged"}: top factor ${CH_NAME[worst]} (${Math.round(p.attribution[worst]*100)}%)`);
+    }
+  }
+  if(drawerFor) renderDrawer();
+}
+
+function handleEvent(ev){
+  if(!ev || typeof ev!=="object") return;
+  const mid = ev.machine_id;
+  const et = ev.event_type || ev.type;
+  if(ev.anomaly_score!==undefined && ev.modality && ev.status==="anomaly_suspected"){
+    if(mid) setStatus(mid, "watch");
+    pushFeed("watch", mid, `${ev.modality.replace(/_/g," ")} anomaly (score ${(+ev.anomaly_score).toFixed(2)})${ev.reason?": "+ev.reason:""}`);
+  }
+  if(et==="fusion" && ev.decision){
+    const map={maintenance_alert:"alert",critical:"alert",watch:"watch",normal:"ok"};
+    if(mid && map[ev.decision]) setStatus(mid, map[ev.decision]);
+    if(ev.decision!=="normal")
+      pushFeed(map[ev.decision]==="alert"?"alert":"watch", mid, ev.explanation||ev.decision);
+    if(ev.decision==="suppressed"||ev.decision==="watch") speak(ev.explanation,"en");
+  }
+  if(et==="voice_alert"){ pushFeed("voice", mid, `Voice: ${ev.text} (${(ev.language_name||ev.language||"").toUpperCase()})`); showVoiceAlert(ev); }
+  if(et==="ticket") pushFeed("alert", mid, `Ticket raised (${ev.severity||"high"})`+(ev.sop_reference?`: SOP §${ev.sop_reference}`:""));
+  if(et==="voicebot_qa") pushFeed("voice", mid||"fleet", `Ask: ${ev.question}. ${ev.answer}`);
+  if(et==="sop_qa") pushFeed("voice", mid||"fleet", `SOP: ${ev.question}. ${ev.answer}`);
+}
+
+function handleLiveMessage(m){
+  if(m.type==="fleet"){ applyFleet(m); return; }
+  if(m.type==="status"){
+    const sel=document.getElementById("langsel");
+    if(m.language && m.language!==VOICE.lang && document.activeElement!==sel){
+      VOICE.lang=m.language;
+      if(!sel.options.length) initLanguages(); else sel.value=m.language;
+    }
+    return;
+  }
+  if(m.type==="history" && Array.isArray(m.events)){
+    LIVE.replaying=true;
+    try{ m.events.forEach(handleEvent); } finally { LIVE.replaying=false; }
+    return;
+  }
+  if(m.type==="event" && m.event){ handleEvent(m.event); return; }
+  handleEvent(m);
+}
+
+function connectLive(){
+  const proto = location.protocol==="https:" ? "wss" : "ws";
+  let ws;
+  try{ ws = new WebSocket(`${proto}://${location.host}/ws/dashboard`); }
+  catch(e){ setLivePill(false); return; }
+  ws.onopen = ()=> setLivePill(true);
+  ws.onclose = ()=>{ setLivePill(false); setTimeout(connectLive, 3000); };
+  ws.onerror = ()=>{ try{ws.close();}catch(e){} };
+  ws.onmessage = (e)=>{ try{ handleLiveMessage(JSON.parse(e.data)); }catch(err){} };
+}
+
+build().then(connectLive);
+</script>
+<script src="/voicebot.js"></script>
+</body>
+</html>

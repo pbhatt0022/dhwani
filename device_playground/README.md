@@ -1,49 +1,57 @@
-# device_playground — THE SKIN — sound + heat environment node
+# device_playground - heat / sound / power node
 
-Adafruit **Circuit Playground Classic** streaming its onboard MEMS microphone
-(sound level) and NTC thermistor (temperature) into the Dhwani hub as
-`acoustic` and `thermal` events. The hub logs and broadcasts them without
-touching the proven vibration/vision fusion path.
+A second Dhwani edge node for the Adafruit Circuit Playground. Where the UNO Q is the vibration ear, the Playground is the skin: temperature, sound envelope, and power draw scored with Isolation Forest plus a per-channel rolling baseline.
 
-```
-Circuit Playground Classic
-  ├── USB serial  ──> AI PC ──> stream_events.py ──> POST /api/events   (primary)
-  └── TX/RX pads ──> UNO Q D0/D1                                        (stretch —
-        UNO Q-side UART mapping unverified; same risk class as the A4/A5
-        I2C trap, see docs/known_issues.md #1)
-```
+The point: a bearing can overheat, draw abnormal power, or get louder before vibration spikes. These signals catch failures vibration alone misses, and they corroborate real vibration anomalies so the hub can distinguish a real fault from a bench bump.
 
-## Flash the firmware (once)
+## Files
 
-1. Arduino IDE (arduino.cc) — the Classic is **not** an App Lab board.
-2. Tools → Board → **Arduino AVR Boards → Adafruit Circuit Playground**.
-3. Library Manager → install **"Adafruit Circuit Playground"**.
-4. Open [sketch/playground_env.ino](sketch/playground_env.ino), select the
-   board's COM port, Upload.
-5. Serial Monitor @ 115200 should show `ENV,<temp_c>,<sound_rms>,<sound_p2p>`
-   twice a second, and NeoPixel 0 blinks green as a heartbeat.
+| File | Role | Mirrors |
+| --- | --- | --- |
+| `sensor_reader.py` | Circuit Playground serial driver + software simulator | `device_unoq/sensor_reader.py` |
+| `feature_extractor.py` | per-channel rolling mean / std / slope / range | `device_unoq/feature_extractor.py` |
+| `anomaly_detector.py` | Isolation Forest + rolling-mean self-baseline | `device_unoq/anomaly_detector.py` |
+| `publish_event.py` | sample -> features -> score -> POST to the hub | `device_unoq/publish_event.py` |
+| `firmware/code.py` | CircuitPython: streams `temp_c,sound_rms,power_w` over USB serial | `device_unoq/app/sketch/sketch.ino` |
 
-## Test the sensors
+## Detector design
 
-```bash
-pip install pyserial
-python device_playground/stream_events.py --watch
-```
+Two detectors are combined:
 
-First ~10 s learn the ambient baseline (keep quiet, ambient temp), then:
-- **Sound test:** clap or snap next to the board → `sound_rms` spikes, `<< LOUD`
-- **Heat test:** press a fingertip on the thermistor (marked with a
-  thermometer icon, near the pads) → temperature climbs, `<< HOT` at +5 °C
+1. Isolation Forest learns healthy windows and flags departures without needing fault labels.
+2. Rolling-mean baseline compares each channel against its own recent median/IQR and names the channel that moved.
 
-## Stream into Dhwani
+Final `anomaly_score = max(iso_score, baseline_score)`. Either detector can raise suspicion, and the baseline supplies the human-readable reason. The model is seeded at 42, matching the fleet models.
+
+## Run it (simulator, no hardware)
 
 ```bash
-python device_playground/stream_events.py --server https://192.168.137.1:8000
+cd device_playground
+pip install --only-binary :all: -r requirements.txt
+
+# 1) learn the healthy profile once, then exit
+python publish_event.py --simulate healthy --learn-baseline 25
+
+# 2) stream events against a running hub
+python publish_event.py --server http://localhost:8000 --simulate overheat
+python publish_event.py --server http://localhost:8000 --simulate noise
+python publish_event.py --server http://localhost:8000 --simulate power
+python publish_event.py --server http://localhost:8000 --simulate bump
 ```
 
-Posts two events per window (modality `acoustic` and `thermal`) in the standard
-schema. Thresholds: sound ≥ 4σ above ambient, temp ≥ +5 °C over ambient — tune
-`SOUND_SIGMA` / `TEMP_DELTA_C` in [stream_events.py](stream_events.py).
+Fault modes: `healthy | overheat | noise | power | bump`. `bump` injects a one-window sound blip with no thermal/power shift; the machine is fine, so the node should stay quiet.
 
-Baseline re-learns on every script start (first 20 windows), same philosophy as
-the vibration node: cheap, explainable, re-learnable at the bench.
+## Run it (real hardware)
+
+1. Copy `firmware/code.py` to the Playground's `CIRCUITPY` drive. It needs `adafruit_circuitplayground`; `adafruit_ina219` is needed only if you wire an INA219 power monitor.
+2. Plug the Playground in by USB. `sensor_reader.py` auto-detects the Adafruit USB VID `0x239A`.
+3. Run the same two commands without `--simulate`; add `--port COM5` to force a port.
+
+## Hub wiring
+
+The node POSTs the same event schema as every Dhwani device, with `modality: "thermal_acoustic_power"`.
+
+- `_handle_hsp()` stores the latest score per machine and raises a standalone watch if this node fires while vibration is quiet.
+- During vibration fusion, the stored HSP score is passed to `fusion_engine.fuse(thermal_acoustic_power_score=...)` as corroboration.
+
+Fusion still keeps vibration in the lead: `0.70*vibration + 0.20*thermal_acoustic_power + 0.10*persistence`.

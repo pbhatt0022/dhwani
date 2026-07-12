@@ -1,6 +1,6 @@
-"""PC-webcam visual confirmation — same ROI-diff logic and event schema as the phone.
+﻿"""PC-webcam visual confirmation â€” same ROI-diff logic and event schema as the phone.
 
-cv2 is importable-optional (plan section 11.2): if OpenCV or the webcam is missing,
+cv2 is importable-optional: if OpenCV or the webcam is missing,
 we fall back to a clearly-labeled simulated confirmation so the placement-switch
 demo (Scene 4) never dies on the ARM64 PC.
 """
@@ -39,7 +39,7 @@ def confirm(sensor_event, timestamp):
                 score = min(1.0, ratio * SCALE)
                 reason = f"PC webcam ROI difference ratio {ratio:.3f}"
     if score is None:
-        # ponytail: simulated fallback, disclosed in the event reason — becomes real by
+        # ponytail: simulated fallback, disclosed in the event reason â€” becomes real by
         # pointing a USB webcam at the machine and installing opencv-python
         score = 0.75 if sensor_event.get("anomaly_score", 0) >= 0.85 else 0.15
         reason = "SIMULATED PC confirmation (no webcam/OpenCV available)"
@@ -56,3 +56,4 @@ def confirm(sensor_event, timestamp):
         "status": "confirmed" if score >= 0.6 else "not_confirmed",
         "reason": reason,
     }
+
