@@ -1,205 +1,178 @@
 # Dhwani
 
-Multi-modal edge intelligence for rotating machinery, built for the Snapdragon
-Multiverse Hackathon (Bengaluru). **A single sensor creates alarms. Dhwani creates evidence.**
+**Dhwani catches early machine warnings before they become factory downtime.**
 
-**Three ways into this repo:**
+Dhwani is a multi-device edge predictive maintenance system for rotating machinery. It uses low-cost sensors and Qualcomm edge devices to detect early signs from vibration, temperature, sound, and power. It confirms suspicious signals with phone or PC vision, predicts maintenance risk, shows the affected machine on a plant-floor dashboard, creates SOP-backed maintenance tickets, and supports regional voice/text guidance for workers.
 
-1. **See it run in 2 minutes, zero hardware** → [Running replay mode](#running-replay-mode-no-hardware)
-2. **Understand how it works** → [docs/architecture.md](docs/architecture.md)
-3. **What the live demo looks like** → [docs/demo_script.md](docs/demo_script.md)
+Built for the **Snapdragon Multiverse Hackathon Bangalore**.
 
-## What it does
+## Problem
 
-An Arduino UNO Q with an I2C accelerometer detects vibration anomalies on a rotating
-machine. When it does, a Snapdragon phone (running a zero-install web app) visually
-confirms whether anything is physically wrong. The Snapdragon AI PC hosts the network,
-fuses both signals, suppresses false alarms — a bench bump spikes vibration but shows
-no visual change — and explains every decision in a plain sentence on a live dashboard.
-When the phone's battery runs low, a transparent placement policy moves the vision
-task to the AI PC's webcam.
+Small and mid-sized factories cannot always afford large SCADA systems or cloud-heavy monitoring. Cheaper single-sensor alarms often create false positives, so workers stop trusting them.
 
-## Why it matters
+Machines usually show danger signs before visible failure: vibration drift, heat, abnormal sound, or power changes. Dhwani catches those warnings locally and turns them into clear maintenance action.
 
-India's MSME manufacturers cannot afford SCADA-grade wired condition monitoring, and
-single-sensor threshold systems drown them in false alarms until nobody listens.
-Dhwani builds condition monitoring from devices an MSME already understands — a
-microcontroller, a phone, and a PC — with no cloud dependency in the decision loop.
+## What Dhwani Does
 
-## Repository tour
+| Step | What happens |
+| --- | --- |
+| Sense | Low-cost sensors read vibration, temperature, sound, and power. |
+| Check | A Snapdragon phone or AI PC camera confirms whether the machine visibly changed. |
+| Predict | Local models flag abnormal behavior and estimate maintenance risk. |
+| Explain | The dashboard shows the affected machine, cause, score, and timeline. |
+| Resolve | Dhwani creates an SOP-backed ticket and gives regional text/voice guidance. |
 
-Each top-level folder is one device in the fabric:
+The worker stays in control. Dhwani points to the problem and the recommended next step; it does not replace the maintenance decision.
 
-```
-dhwani/
-├── device_unoq/          THE EAR — vibration edge node (Arduino UNO Q)
-│   ├── app/                App Lab app: STM32 sketch samples the MPU6050 @250 Hz,
-│   │                       Python scores windows via the Bridge RPC and ships events
-│   ├── sensor_reader.py    MPU6050 driver + software simulator (runs on any laptop)
-│   ├── feature_extractor.py, anomaly_detector.py   windowed features, z-score baseline
-│   └── publish_event.py    direct/simulated runner for rehearsals and fallback
-├── pc_orchestrator/      THE BRAIN — Snapdragon AI PC hub (FastAPI)
-│   ├── api_server.py       events API, WebSockets, serves the dashboard + phone app
-│   ├── final_detector.py   THE DETECTOR — per-channel profile + IF + frozen-anchor
-│   │                       (healthy-max cutoffs) + spike detector + LSTM prognosis;
-│   │                       benchmark F1 0.983 / 0.944 held-out (see testing/)
-│   ├── csv_analysis.py     workflow-fleet PM reports built on the final detector
-│   ├── fleet_stream.py     live simulated CSV streaming w/ per-factor attribution
-│   ├── pm_model/           trained LSTM prognoser weights + alert thresholds
-│   ├── fusion_engine.py    alert / suppress / watch rules (the false-alarm logic)
-│   ├── placement_policy.py battery-aware task placement (phone ↔ PC webcam)
-│   ├── pc_vision_fallback.py, ticket_generator.py, event_store.py
-│   ├── sop_rag.py, grounded_agent.py   SOP-grounded tickets + judge Q&A,
-│   │                       maker-checker audited (verdicts on the dashboard)
-├── phone_web/            THE EYE — phone visual confirmer (zero-install browser app)
-├── dashboard/            THE FACE — live control-room UI (served by the hub)
-│   ├── index.html          control room (+ maker-checker audit sidebar)
-│   ├── pm.html             /pm — predictive maintenance: which fan, cause,
-│   │                       days-to-maintenance, health trajectories + forecast
-│   ├── floor.html          /floor — factory layout, live CSV stream with
-│   │                       per-packet anomaly score + per-factor attribution
-│   └── fleet_data/         workflow fleet: 5 healthy + 2 anomalous fans from
-│                           the 200-fan v2 benchmark (manifest.json maps them)
-├── demo/                 replay mode: the full 5-scene demo with zero hardware
-├── testing/              detector methodology + benchmarks — the 0.44 → 0.98 story
-├── tests/                fusion, placement policy, SOP grounding + detector tests
-└── docs/                 architecture, hardware setup, demo script, judge Q&A
-```
+## Why It Is Multi-Device
 
-## Multi-device architecture
+Dhwani is split across devices because each device does the job it is best at.
 
-```
-fan → [UNO Q: STM32 samples MPU6050 → Bridge → Python scores vs baseline]
-         │ HTTP (on the AI PC's own Wi-Fi hotspot — no internet)
-         ▼
-      [Snapdragon AI PC: FastAPI hub, fusion, placement policy, dashboard]
-         │ WebSocket cue                    ▲ vision event + battery
-         ▼                                  │
-      [Snapdragon phone: browser web app — camera ROI diff vs healthy reference]
-
-      [Qualcomm Cloud AI 100: batched fleet trends only — stretch, never real-time]
-```
-
-Full detail, message schema, and fusion rules: [docs/architecture.md](docs/architecture.md).
-
-## Demo flow (5 scenes)
-
-| # | Scene | What proves it |
+| Device | Role | Why it matters |
 | --- | --- | --- |
-| 1 | Healthy baseline | Fan runs; dashboard HEALTHY; phone idle |
-| 2 | Real anomaly | Blade weight → vibration anomaly → phone confirms → ALERT + ticket |
-| 3 | **False-alarm suppression** | Bench bump → vibration spikes → phone sees no change → SUPPRESSED, with the reason in a sentence |
-| 4 | Adaptive placement | Phone battery low → vision task moves to the PC webcam, monitoring continues |
-| 5 | Fleet trend (stretch) | Cloud panel shows aggregates; raw data never left the room |
+| Arduino / MCU sensor nodes | Continuous sensing | Cheap, low-power monitoring near the machine. |
+| Snapdragon phone | Camera confirmation and worker interface | Uses a phone already available on the floor. |
+| Snapdragon AI PC | Local hub, dashboard, prediction, tickets | Runs the full workflow without needing cloud access. |
+| Future Qualcomm edge tiers | Field deployment path | The same pattern can move to RUBIK Pi, QCS6490, RB5, or Dragonwing hardware based on cost and compute needs. |
 
-Run sheet with spoken lines and fallbacks: [docs/demo_script.md](docs/demo_script.md).
+## Simple Architecture
 
-## Setup from scratch
+```mermaid
+flowchart LR
+  A[Inputs<br/>MPU6050 vibration<br/>NTC temperature<br/>MEMS microphone sound<br/>Power signal]
+  B[Processing<br/>Arduino / MCU sensor nodes<br/>Snapdragon phone camera<br/>Snapdragon AI PC local hub]
+  C[Models<br/>Anomaly detection<br/>LSTM prognosis<br/>Visual confirmation<br/>SOP-grounded recommendation<br/>Voice/text interface]
+  D[Outputs<br/>Plant-floor status map<br/>Predictive maintenance report<br/>Maintenance ticket<br/>Regional worker guidance<br/>Human feedback loop]
 
-Requires Python 3.11+ (validated on 3.13 and 3.14).
+  A -->|local sensor stream| B
+  B -->|edge processing| C
+  C -->|clear maintenance action| D
+  D -->|worker feedback| C
+```
+
+## Demo Flow
+
+| # | Scene | What it proves |
+| --- | --- | --- |
+| 1 | Healthy baseline | The system learns normal vibration, sound, and temperature for the machine. |
+| 2 | Early fault | The model flags drift or a spike before visible failure. |
+| 3 | Plant floor | The dashboard highlights the affected machine and the factor behind the warning. |
+| 4 | Resolution | Dhwani creates an SOP-backed ticket and provides regional voice/text guidance. |
+| 5 | False-alarm handling | Sensor spikes can be suppressed when visual confirmation does not support a real fault. |
+
+Run sheet and spoken demo flow: [docs/demo_script.md](docs/demo_script.md).
+
+## Key Features
+
+- **Multi-sensor input:** vibration, temperature, sound, and power.
+- **Edge-first workflow:** the real-time loop runs on local devices.
+- **Visual confirmation:** phone or PC camera helps reduce false alarms.
+- **Plant-floor dashboard:** shows which machine needs attention and why.
+- **Predictive maintenance report:** shows cause, timeline, and days-to-maintenance estimate.
+- **SOP-backed tickets:** recommendations are grounded in a factory maintenance SOP.
+- **Regional worker guidance:** text/voice support helps workers who may not prefer English.
+- **Human feedback loop:** workers can log resolutions so future guidance can reference practical fixes.
+
+## How To Run
+
+Requires Python 3.11+.
 
 ```bash
 git clone https://github.com/pbhatt0022/dhwani.git
 cd dhwani
 python -m venv .venv
-.venv\Scripts\activate            # Windows (source .venv/bin/activate on Linux)
-pip install --only-binary :all: -r pc_orchestrator/requirements.txt
-pip install --only-binary :all: -r device_unoq/requirements.txt   # only for live/simulated sensing
+.venv\Scripts\activate
+pip install --only-binary :all: -r requirements.txt
 ```
 
-`--only-binary :all:` guarantees a wheels-only install (no compiler needed). All
-packages ship win_arm64 wheels for Python 3.13, so this works on the Snapdragon AI PC;
-a fully offline install procedure, hotspot setup, and firewall one-liner are in
-[docs/hardware_setup.md](docs/hardware_setup.md).
-
-Note: `smbus2` (I2C driver) imports only on Linux; on Windows the sensor code
-automatically falls back to the built-in simulator, so `--simulate` mode works anywhere.
-
-## Running replay mode (no hardware)
+Start the local hub:
 
 ```bash
 uvicorn pc_orchestrator.api_server:app --host 0.0.0.0 --port 8000
-# open http://localhost:8000 in a browser, then in a second terminal:
+```
+
+Open the dashboard:
+
+```text
+http://localhost:8000
+```
+
+Run the no-hardware replay:
+
+```bash
 python demo/replay_demo.py --fresh
 ```
 
-The dashboard plays scenes 1–4: healthy baseline, escalating confirmed alert,
-suppressed bench bump, and the battery-driven placement switch.
+Useful routes:
 
-## Predictive maintenance + factory floor
+| Route | Purpose |
+| --- | --- |
+| `/` | Control-room dashboard |
+| `/floor` | Plant-floor map and live stream |
+| `/pm` | Predictive maintenance report |
+| `/tickets` | Ticket workflow |
+| `/resolve` | Resolution logging |
+| `/phone/` | Phone camera confirmation app |
 
-On startup the hub analyses the workflow fleet (`dashboard/fleet_data/` — 5
-healthy + 2 fully anomalous fans pulled from the 200-fan v2 benchmark) with the
-final detector (first-ever run ~40 s, cached afterwards), then:
+For live phone camera use, run the server with HTTPS. See [docs/hardware_setup.md](docs/hardware_setup.md).
 
-- **`/pm`** — which fan is malfunctioning, the cause (faulted channels + fault
-  type), first alert day, per-channel health trajectories with the 14-day LSTM
-  forecast, and **days-to-maintenance**. The 🔊 button has the SLM compose a
-  spoken alert from the report (SLM → voicebot direction).
-- **`/floor`** — the plant layout with a **live simulated CSV stream**: every
-  packet carries its anomaly score (0.5 = detector flag threshold) and
-  per-factor attribution; click a fan for the live per-channel breakdown.
-- **Maker-checker sidebar** (on `/`) — each SLM-drafted ticket recommendation
-  shows approved/rejected plus the checker's reasoning; rejected drafts ship
-  the verbatim SOP action instead.
+## Repository Structure
 
-Detector methodology and the full benchmark story (F1 0.44 → 0.98):
-[testing/README.md](testing/README.md).
-
-## Running live mode
-
-1. Start the server as above (add `--ssl-keyfile key.pem --ssl-certfile cert.pem`
-   for the phone camera; see hardware_setup.md §3). Note the PC's hotspot IP.
-2. **Phone:** scan the dashboard QR (or open `https://<pc-ip>:8000/phone/`), start
-   the camera, frame the machine, tap *Save healthy reference*.
-3. **UNO Q:** flash the App Lab app in `device_unoq/app/` — the STM32 sketch samples
-   the MPU6050 (headers A4/A5) and Python streams scored events to the hub
-   ([docs/hardware_setup.md](docs/hardware_setup.md) §4 explains the split).
-   **Or rehearse on any laptop with the simulator:**
-   ```bash
-   cd device_unoq
-   python publish_event.py --server http://<pc-ip>:8000 --simulate healthy --learn-baseline 20
-   python publish_event.py --server http://<pc-ip>:8000 --simulate fault
-   ```
-
-## Message schema
-
-One JSON schema across all devices — sensor, vision, fusion, policy, and ticket
-events, documented with real samples in [docs/architecture.md](docs/architecture.md).
-The event log is append-only JSONL at `pc_orchestrator/events.jsonl`.
-
-## Tests
-
-```bash
-python tests/test_fusion_engine.py
-python tests/test_policy.py        # or: pytest tests/
+```text
+dhwani/
+  dashboard/          Web dashboards: control room, floor, PM, tickets, resolution
+  demo/               Replay scripts and sample-data generators
+  device_unoq/        UNO Q / vibration node code and simulator
+  device_playground/  Temperature, sound, and power node code
+  docs/               Architecture, demo script, hardware setup, SOP notes
+  pc_orchestrator/    FastAPI hub, fusion, PM analysis, tickets, voice, SOP logic
+  phone_web/          Phone camera confirmation app
+  testing/            Benchmark scripts and result summaries
+  tests/              Regression tests
 ```
 
-## Notes
+## Test Results And Evaluation
 
-Most real-time components run locally on the UNO Q, Snapdragon phone, and Snapdragon
-AI PC. Qualcomm AI Cloud 100 receives only batched, non-real-time fleet aggregates.
-The phone thermal signal is simulated and labeled as such; battery is real
-(Battery Status API) with a disclosed demo override. Dashboard fonts are vendored —
-no internet needed anywhere.
+The prepared benchmark data includes multiple region and climate profiles, long-running streams, healthy behavior, drift, and anomalous behavior.
 
-## Known limitations
+Current detector benchmark reaches about **0.98 F1** on the prepared regional/seasonal factory-stream dataset. This is a benchmark result on prepared data, not a claim of production factory deployment.
 
-Demo-grade I2C accelerometer (not vibration-grade), fixed camera framing, heuristic
-fusion thresholds tuned to a desk fan, baseline must be re-learned per machine/mounting.
+Run tests:
 
-## Roadmap
+```bash
+python -m pytest tests
+```
 
-IIS3DWB vibration-grade sensor, learned placement policy, Qualcomm AI Hub optimized
-vision model variants per device, Cloud AI 100 fleet trend log via Cirrascale
-inference endpoints.
+Predictive maintenance is widely reported to reduce maintenance cost and breakdowns when deployed well. Dhwani focuses on making that workflow affordable and local for smaller factories.
+
+## Field Deployment Path
+
+The hackathon prototype runs on a Snapdragon phone and Snapdragon AI PC. For field deployment, the same design can move to more rugged or cost-optimized Qualcomm edge hardware.
+
+| Stage | Hardware path |
+| --- | --- |
+| Prototype | Snapdragon phone + Snapdragon AI PC |
+| Low-cost edge unit | RUBIK Pi / QCS6490-style device |
+| Mid-range edge unit | RB5-style device |
+| Higher compute industrial unit | Dragonwing tier |
+
+The target deployment is simple: strap sensors to each motor, pump, or fan; learn a healthy baseline; run the local hub; show alerts and tickets on the plant-floor dashboard.
+
+## Known Limitations
+
+- Demo sensors are low-cost and not vibration-grade industrial sensors.
+- Camera confirmation depends on stable framing and lighting.
+- Thresholds and baselines must be learned per machine and mounting setup.
+- The benchmark uses prepared regional/seasonal data, not a full live factory deployment.
+- Cloud is not required for the real-time loop; batched fleet summaries are optional future work.
+- Field deployment would need enclosure design, calibration, sensor hardening, and long-duration validation.
 
 ## Team
 
-- Priyanka Bhatt — priyankabhatt0022@gmail.com · [GitHub](https://github.com/pbhatt0022) · [LinkedIn](https://www.linkedin.com/in/priyanka-bhatt-57b90528b/)
-- Shreya Vidyadhar — shrevidh03@gmail.com · [GitHub](https://github.com/shrevid03) · [LinkedIn](https://www.linkedin.com/in/shreyavidyadhar003/)
-- Sharalee Padikkala — sharupd06@gmail.com · [GitHub](https://github.com/CodeSSP) · [LinkedIn](https://linkedin.com/in/sharalee-padikkala)
+- Priyanka Bhatt - priyankabhatt0022@gmail.com - [GitHub](https://github.com/pbhatt0022) - [LinkedIn](https://www.linkedin.com/in/priyanka-bhatt-57b90528b/)
+- Shreya Vidyadhar - shrevidh03@gmail.com - [GitHub](https://github.com/shrevid03) - [LinkedIn](https://www.linkedin.com/in/shreyavidyadhar003/)
+- Sharalee Padikkala - sharupd06@gmail.com - [GitHub](https://github.com/CodeSSP) - [LinkedIn](https://linkedin.com/in/sharalee-padikkala)
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT - see [LICENSE](LICENSE).
